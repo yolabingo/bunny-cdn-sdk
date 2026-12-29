@@ -35,13 +35,18 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
+          working-directory: python
           python-version: "3.12"
 
       - name: Require the tag to match the package version
+        working-directory: python
         run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
 
       - name: Build distribution
+        working-directory: python
         run: uv build
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: python/dist

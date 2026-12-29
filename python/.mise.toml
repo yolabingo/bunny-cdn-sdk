@@ -1,0 +1,84 @@
+# Python tools and tasks. mise also reads ../.mise.toml (arbitre, uv). The tasks call the poe
+# tasks in pyproject.toml, which hold the details (`uv run poe` lists them).
+[settings]
+python.uv_venv_auto = "create|source"
+
+[tools]
+# Writes CHANGELOG.md from the conventional commit titles (cliff.toml).
+git-cliff = "2.14.2"
+
+[tasks.install]
+description = "Install the Python dependencies"
+run = "uv run poe install-deps"
+
+[tasks.fmt]
+description = "Format and auto-fix the Python code"
+run = "uv run poe lint-fix"
+
+[tasks.lint]
+description = "Lint the Python code and run the repo's prek hooks, changing nothing"
+run = "uv run poe test-lint-check"
+
+[tasks.typecheck]
+description = "Type-check the Python code"
+run = "uv run poe test-type"
+
+[tasks.test]
+description = "Run the Python tests"
+run = "uv run poe test-pytest"
+
+[tasks."test:smoke"]
+description = "Test against the real Bunny API with the key in BUNNYCDN_API_PYTEST"
+confirm = { message = "This creates and deletes a pull zone in a real account. Continue?", default = "no" }
+run = "uv run poe test-smoke"
+
+[tasks.audit]
+description = "Check the Python dependencies for known vulnerabilities"
+run = "uv run poe test-audit"
+
+[tasks.generate]
+description = "Regenerate the Python models from ../docs/apis/"
+run = "uv run poe api-types"
+
+[tasks."generate:check"]
+description = "Exit 1 if the Python models are out of date with ../docs/apis/"
+run = "uv run poe api-types-check"
+
+[tasks.docs]
+description = "Regenerate docs/CLI.md"
+run = "uv run poe cli-docs"
+
+[tasks.check]
+description = "Everything CI requires of the Python code"
+depends = ["lint", "typecheck", "generate:check", "test"]
+
+[tasks.build]
+description = "Build the wheel and sdist into dist/"
+run = "uv run poe build"
+
+[tasks."deps:update"]
+description = "Update the Python dependencies and git-cliff"
+run = ["uv lock --upgrade", "mise upgrade --bump git-cliff"]
+
+[tasks.version]
+description = "Show the Python package's version"
+run = "uv run poe version"
+
+[tasks."version:bump"]
+description = "Bump the version and regenerate CHANGELOG.md"
+usage = '''
+arg "<part>" help="Part of the version to increase" {
+  choices "patch" "minor" "major"
+}
+'''
+run = 'uv run poe "version-${usage_part?}"'
+
+[tasks."release:pr"]
+description = "Check, commit the version bump, push and open the release PR; merging it publishes to PyPI"
+confirm = { message = "Push this branch and open a release PR?", default = "no" }
+run = "uv run poe release"
+
+[tasks."release:tag"]
+description = "Fallback when CI didn't tag the release: tag main, which publishes to PyPI"
+confirm = { message = "Tag main and publish this version to PyPI?", default = "no" }
+run = "uv run poe release-tag"

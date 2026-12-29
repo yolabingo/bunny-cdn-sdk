@@ -1,11 +1,75 @@
+# The entry point for routine work: `mise tasks` lists the tasks here, `mise tasks --all` also
+# those in python/ and golang/. Run one of those with its path, `mise run //golang:test`, or
+# from its directory, `mise run test`.
+min_version = "2026.12.0"
+monorepo_root = true
+
+[monorepo]
+config_roots = ["python", "golang"]
+lockfile = true # one mise.lock, here, for all three
+
 [settings]
-python.uv_venv_auto = "create|source"
+lockfile = true
+# The same cooldown as uv's exclude-newer and Dependabot (supply-chain safety).
+minimum_release_age = "3d"
 
 [tools]
 # The prek arbitre hook runs this; CI installs it with jdx/mise-action.
 arbitre = "3.2.0"
 # prek is a uv dev dependency (`uv run prek`), so mise does not install it.
 uv = "0.14.0"
-# Writes CHANGELOG.md from the conventional commit titles (cliff.toml).
-git-cliff = "2.14.2"
 
+[tasks.install]
+description = "Install every tool and dependency"
+run = ["mise install --monorepo", { task = "//python:install" }]
+
+[tasks.fmt]
+description = "Format and auto-fix all code"
+depends = ["//...:fmt"]
+
+[tasks.lint]
+description = "Lint all code and run the prek hooks, changing nothing"
+depends = ["//...:lint"]
+
+[tasks.test]
+description = "Run all tests (not the live smoke tests)"
+depends = ["//...:test"]
+
+[tasks.check]
+description = "Everything CI requires; run this before finishing a change"
+depends = ["//...:check"]
+
+[tasks.audit]
+description = "Check all dependencies for known vulnerabilities"
+depends = ["//...:audit"]
+
+[tasks.generate]
+description = "Regenerate both SDKs' models from docs/apis/"
+depends = ["//...:generate"]
+
+[tasks."specs:check"]
+description = "Exit 1 if Bunny's published API specs differ from docs/apis/"
+dir = "python"
+run = "uv run poe api-specs-check"
+
+[tasks."specs:update"]
+description = "Fetch Bunny's API specs, show what changed, and regenerate both SDKs' models"
+run = ["cd python && uv run poe api-specs", { task = "//golang:generate" }]
+
+[tasks."deps:update"]
+description = "Update all dependencies, tools, git hooks and GitHub Actions (3-day cooldown)"
+run = [
+  { task = "deps:update:repo" },
+  { task = "//python:deps:update" },
+  { task = "//golang:deps:update" },
+]
+
+[tasks."deps:update:repo"]
+description = "Update the shared tools, git hooks and GitHub Actions"
+# uv stays on its minor version: a new one needs the matching uv_build bound in python/pyproject.toml.
+run = [
+  "mise upgrade --bump arbitre",
+  'mise use "uv@$(mise latest "uv@$(mise current uv | cut -d. -f1-2)")"',
+  "uv run --project python prek autoupdate --cooldown-days 3",
+  "arbitre update --apply --freeze --min-age=3",
+]

@@ -1,0 +1,5 @@
+# The Python settings are in python/; this file applies them to the Python files outside it.
+extend = "python/pyproject.toml"
+
+[lint.extend-per-file-ignores]
+".claude/skills/*/scripts/**" = ["INP001", "T201", "S404", "S603", "S607", "PLR2004"]  # skill helper scripts that call git

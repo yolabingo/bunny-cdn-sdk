@@ -28,6 +28,9 @@ jobs:
       vars.AUTOFIX_APP_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +40,7 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
+          working-directory: python
           python-version: "3.12"
 
       - name: Install dependencies
@@ -63,6 +67,7 @@ jobs:
 
       - name: Commit the fixes to the PR branch
         if: steps.diff.outputs.changed == 'true'
+        working-directory: .  # git diff prints paths relative to the repo root
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
@@ -88,6 +93,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,6 +104,7 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
+          working-directory: python
           python-version: "3.12"
 
       # arbitre for its prek hook, at the .mise.toml pin
@@ -103,6 +112,7 @@ jobs:
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d  # v5.7.1
         with:
           install_args: arbitre
+          monorepo: false
 
       - name: Install dependencies
         run: uv run poe install-deps
@@ -127,6 +137,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: python
     strategy:
       matrix:
         python-version: ["3.12", "3.13", "3.14", "3.15"]
@@ -138,6 +151,7 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
+          working-directory: python
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
@@ -145,6 +159,31 @@ jobs:
 
       - name: Pytest
         run: uv run poe test-pytest
+
+  golang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: golang
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every tool from golang/.mise.toml, at the versions and checksums in mise.lock
+      - name: Set up the Go tools
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d  # v5.7.1
+        with:
+          working_directory: golang
+          monorepo: false
+
+      - name: Lint, generated models and tests
+        run: mise run check
+
+      - name: Vulnerability audit (non-blocking)
+        continue-on-error: true
+        run: mise run audit
 
   # A push to main whose version has no v<version> tag yet is a release: tag it, which
   # starts publish.yml. The tag is created with the app's token: a GITHUB_TOKEN tag starts
@@ -171,7 +210,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          tag="v$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent 2>/dev/null; then
             echo "new=false" >> "$GITHUB_OUTPUT"

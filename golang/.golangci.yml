@@ -1,0 +1,6 @@
+version: "2"
+linters:
+  # The standard set (errcheck, govet, ineffassign, staticcheck, unused) plus these.
+  enable: [bodyclose, contextcheck, errorlint, gosec, misspell, noctx, revive, unconvert, unparam]
+formatters:
+  enable: [gofumpt]

@@ -16,5 +16,5 @@ once it is ready, and you are credited unless you ask not to be.
 
 ## Secrets
 
-The SDK redacts API keys, passwords and tokens in its debug logs (see [docs/LOGGING.md](docs/LOGGING.md)).
+The SDK redacts API keys, passwords and tokens in its debug logs (see [python/docs/LOGGING.md](python/docs/LOGGING.md)).
 If you find a log line or exception that shows one, report it as a vulnerability.

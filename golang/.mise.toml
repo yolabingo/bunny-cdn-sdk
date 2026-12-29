@@ -1,0 +1,53 @@
+# Go tools and tasks. mise also reads ../.mise.toml. The Go SDK is used from this repo only, so it
+# has no version or release tasks.
+[tools]
+go = "1.27.5"
+golangci-lint = "2.16.0"
+# These two generate models/ from ../docs/apis/.
+jq = "1.8.2"
+oapi-codegen = "2.9.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+
+[env]
+GOPROXY = "https://proxy.golang.org,direct"
+
+[tasks.generate]
+description = "Regenerate models/ from the Bunny OpenAPI specs in ../docs/apis/"
+run = "internal/codegen/generate.sh models"
+
+[tasks."generate:check"]
+description = "Exit 1 if models/ is out of date with ../docs/apis/"
+run = '''
+set -e
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+internal/codegen/generate.sh "$tmp"
+diff -r models "$tmp"
+'''
+
+[tasks.fmt]
+description = "Format the code and apply the linters' fixes"
+run = "golangci-lint run --fix"
+
+[tasks.lint]
+description = "Lint and check formatting"
+run = "golangci-lint run"
+
+[tasks.test]
+description = "Run the tests with the race detector"
+run = "go test -race -cover ./..."
+
+[tasks.audit]
+description = "Check for known vulnerabilities, including the standard library's"
+run = "govulncheck ./..."
+
+[tasks.check]
+description = "Everything CI requires: lint, generated models, tests"
+depends = ["lint", "generate:check", "test"]
+
+[tasks."deps:update"]
+description = "Update the Go tools and regenerate models/ with them"
+run = [
+  "mise upgrade --bump go golangci-lint jq oapi-codegen go:golang.org/x/vuln/cmd/govulncheck",
+  { task = "generate" },
+]

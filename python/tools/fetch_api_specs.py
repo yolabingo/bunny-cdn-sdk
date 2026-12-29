@@ -21,7 +21,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 INDEX_URL = "https://bunny.net/docs/_llms/api-reference.txt"
-OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "apis"
+OUT_DIR = Path(__file__).resolve().parents[2] / "docs" / "apis"
 MANIFEST = OUT_DIR / "manifest.json"
 USER_AGENT = "bunny-cdn-sdk-spec-fetcher"
 

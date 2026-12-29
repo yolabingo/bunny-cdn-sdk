@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SPECS = ROOT / "docs" / "apis"
+SPECS = ROOT.parent / "docs" / "apis"  # repo root: shared with golang/
 OUT = ROOT / "src" / "bunny_cdn_sdk" / "models"
 MODULES = ("core", "shield", "logging", "storage", "partner")
 HEADER = (

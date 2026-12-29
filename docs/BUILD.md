@@ -1,20 +1,44 @@
 # Build & Development Guide
 
+The repo holds two SDKs: `python/` (with the CLI, published to PyPI) and `golang/` (used from this repo only, never published). They share the API specs in `docs/apis/`, the git hooks and CI.
+
+`mise` is the entry point for both. Its Python tasks call the `poe` tasks described below; run the `uv run poe` commands from `python/`. Paths in this file are relative to the repo root.
+
 This project uses **layered tooling** with clear responsibilities:
 
 - **`uv`** — Package manager and virtual environments
 - **`poe`** (poethepoet) — Python task orchestration
 - **`prek`** — Pre-commit hooks (file validation, formatting, security, workflow lint)
-- **`mise`** — Pins the tools that are not Python packages: `arbitre` (and `uv`) in `.mise.toml`
-- **GitHub Actions** — Thin CI/CD layer that calls `poe`
+- **`mise`** — Runs the routine tasks and pins the tools that are not Python packages: `arbitre` and `uv` in `.mise.toml`, `git-cliff` in `python/.mise.toml`, and the Go tools in `golang/.mise.toml`. `mise.lock` holds their checksums
+- **GitHub Actions** — Thin CI/CD layer that calls `poe` and `mise`
 
 ## Quick Start
 
 ```bash
-mise install              # arbitre (prek hook) and uv, at the .mise.toml pins
-uv run poe install-deps   # Install all dev dependencies and optional extras (incl. CLI)
-uv run poe test-all       # Run all checks: lint (auto-fix) + type + models + pytest
+mise trust --all    # Once per clone: allow the three .mise.toml files
+mise run install    # Install every tool and dependency
+mise run check      # Run every check that CI requires, for both SDKs
 ```
+
+## mise tasks
+
+`mise tasks --all` lists them. A task in the root covers the whole repo. To work on one SDK, give its path or run the task from its directory: `mise run //golang:test` anywhere is `mise run test` in `golang/`.
+
+| Task | Whole repo | Python only | Go only |
+|---|---|---|---|
+| Install | `install` | `//python:install` | |
+| Format and auto-fix | `fmt` | `//python:fmt` | `//golang:fmt` |
+| Lint | `lint` | `//python:lint` | `//golang:lint` |
+| Test | `test` | `//python:test` | `//golang:test` |
+| All required checks | `check` | `//python:check` | `//golang:check` |
+| Known vulnerabilities | `audit` | `//python:audit` | `//golang:audit` |
+| Update dependencies | `deps:update` | `//python:deps:update` | `//golang:deps:update` |
+| Regenerate the models | `generate` | `//python:generate` | `//golang:generate` |
+| Check or update Bunny's specs | `specs:check`, `specs:update` | | |
+| Bump the version | | `//python:version:bump <patch\|minor\|major>` | |
+| Release | | `//python:release:pr`, `//python:release:tag` | |
+
+`//python:typecheck`, `//python:docs`, `//python:build` and `//python:test:smoke` are Python-only. Tasks that push, publish or change a real account ask first.
 
 ## Architecture
 
@@ -24,6 +48,7 @@ ci.yml  lint job (Python 3.12)        →  test-lint-check (ruff check, ruff for
                                       →  test-type       (ty)
                                       →  api-types-check (generated models are current)
 ci.yml  test job (Python 3.12–3.15)   →  test-pytest     (pytest, 80% coverage gate)
+ci.yml  golang job                    →  mise run check  (golangci-lint, generated models are current, go test -race)
 ```
 
 `uv run poe test-ci` runs the same four tasks in one go locally.
@@ -39,18 +64,21 @@ uv run poe install-deps   # uv sync --all-groups --all-extras
 
 ### Dependency updates
 ```bash
-uv run poe deps-bump      # Bump uv.lock, prek hook revs, Action SHA pins and mise tools to the newest allowed versions
+mise run deps:update            # Everything: the three tasks below
+mise run deps:update:repo       # arbitre, uv, prek hook revs and Action SHA pins
+mise run //python:deps:update   # python/uv.lock and git-cliff
+mise run //golang:deps:update   # Go, golangci-lint, jq, oapi-codegen and govulncheck; then regenerates golang/models/
 ```
 
-A second run makes no changes. The task obeys the 3-day cooldown (`exclude-newer`, `--cooldown-days`, `--min-age`), but mise tools have no cooldown. The task keeps uv on its current minor version, because a new uv minor version can break the build. To move to a new uv minor version, change the `uv_build` bound in `pyproject.toml` at the same time. The `dependency-updates` skill (`.claude/skills/dependency-updates/`) gives the full procedure, which includes the Bunny API spec updates.
+A second run makes no changes. Every update obeys the 3-day cooldown (`exclude-newer`, `minimum_release_age`, `--cooldown-days`, `--min-age`). uv stays on its current minor version, because a new one can break the build: to move to it, change the `uv_build` bound in `python/pyproject.toml` at the same time. The `dependency-updates` skill (`.claude/skills/dependency-updates/`) gives the full procedure, which includes the Bunny API spec updates.
 
 ### Checks
 ```bash
-uv run poe lint-fix       # ruff check --fix + ruff format on src/ tests/ (the CI autofix job runs this)
+uv run poe lint-fix       # ruff check --fix + ruff format on python/src/ python/tests/ (the CI autofix job runs this)
 uv run poe test-lint      # lint-fix, cli-docs, then prek on all files
 uv run poe test-lint-check  # check-only: ruff check + ruff format --diff + cli-docs-check, then prek; fails instead of fixing
-uv run poe test-type      # ty check src/
-uv run poe test-audit     # uv audit: known vulnerabilities in uv.lock (also a prek hook; CI skips the hook and runs this as a non-blocking step)
+uv run poe test-type      # ty check python/src/
+uv run poe test-audit     # uv audit: known vulnerabilities in python/uv.lock (also a prek hook; CI skips the hook and runs this as a non-blocking step)
 uv run poe test-pytest    # pytest in parallel, fails under 80% coverage
 uv run poe test-cov       # pytest + HTML coverage report in htmlcov/
 uv run poe test-all       # test-lint → test-type → api-types-check → test-pytest (run before finishing a change)
@@ -59,7 +87,7 @@ uv run poe test-ci        # test-lint-check → test-type → api-types-check �
 
 ### Live smoke tests
 
-`tests/smoke/` calls the real Bunny API. These tests are marked `smoke`, left out of every other pytest run (including `test-all` and CI). `test-smoke` (`tools/run_smoke.py`) reads the account API key from `BUNNYCDN_API_PYTEST`, or from stdin with `--stdin`, and stops with an error if neither gives one. Other arguments go to pytest. Use a test account: a run creates a pull zone named `pytest-smoke-<epoch>-<hex>`, changes its settings, edge rules and hostnames, purges its cache, reads its stats and logs, and deletes it. Leftover `pytest-smoke-*` zones more than an hour old are deleted when the next run starts.
+`python/tests/smoke/` calls the real Bunny API. These tests are marked `smoke`, left out of every other pytest run (including `test-all` and CI). `test-smoke` (`python/tools/run_smoke.py`) reads the account API key from `BUNNYCDN_API_PYTEST`, or from stdin with `--stdin`, and stops with an error if neither gives one. Other arguments go to pytest. Use a test account: a run creates a pull zone named `pytest-smoke-<epoch>-<hex>`, changes its settings, edge rules and hostnames, purges its cache, reads its stats and logs, and deletes it. Leftover `pytest-smoke-*` zones more than an hour old are deleted when the next run starts.
 
 ```bash
 BUNNYCDN_API_PYTEST=... uv run poe test-smoke   # or: ksm exec / op run -- uv run poe test-smoke
@@ -72,16 +100,16 @@ Timeouts: 30 s per HTTP request (with 2 retries on 429 and 5xx responses and on 
 
 ### Build
 ```bash
-uv run poe build          # Clean build/, dist/ and build wheel + sdist into dist/
+uv run poe build          # Clean python/build/, python/dist/ and build wheel + sdist into python/dist/
 ```
 
 ### CLI docs
 ```bash
-uv run poe cli-docs        # Regenerate docs/CLI.md from `bunnycdn docs` (test-lint runs this, so test-all keeps it current)
-uv run poe cli-docs-check  # Exit 1 if docs/CLI.md is out of date (test-lint-check runs this, so CI fails on drift)
+uv run poe cli-docs        # Regenerate python/docs/CLI.md from `bunnycdn docs` (test-lint runs this, so test-all keeps it current)
+uv run poe cli-docs-check  # Exit 1 if python/docs/CLI.md is out of date (test-lint-check runs this, so CI fails on drift)
 ```
 
-`docs/CLI.md` is generated: don't edit it by hand. Change command docstrings and `help=` text instead.
+`python/docs/CLI.md` is generated: don't edit it by hand. Change command docstrings and `help=` text instead.
 
 ### Version
 ```bash
@@ -89,10 +117,10 @@ uv run poe version        # Show current version
 uv run poe version-patch  # X.Y.Z → X.Y.Z+1, then changelog
 uv run poe version-minor  # X.Y.Z → X.Y+1.0, then changelog
 uv run poe version-major  # X.Y.Z → X+1.0.0, then changelog
-uv run poe changelog      # Regenerate CHANGELOG.md with git-cliff
+uv run poe changelog      # Regenerate python/CHANGELOG.md with git-cliff
 ```
 
-`CHANGELOG.md` is generated, so do not edit it by hand. git-cliff (pinned in `.mise.toml`, configured in `cliff.toml`) reads the commit titles on `main`, which are the squash-merged PR titles. It shows only `feat`, `fix`, `perf` and `refactor` commits and breaking changes (`!`). The PR title is the changelog entry, so write it for users of the SDK. `poe release` names its PR after the first `feat`, `fix`, `perf` or `refactor` commit on the branch, because the changelog leaves out a `release:` title. The release-branch commits stand in for the PR until it merges. After the merge, the next run uses the PR title. Run the version task after you commit the change, so the commits are in the new section. History starts after v2.1.4.
+`python/CHANGELOG.md` is generated, so do not edit it by hand. git-cliff (pinned in `python/.mise.toml`, configured in `python/cliff.toml`) reads the commit titles on `main`, which are the squash-merged PR titles. It shows only `feat`, `fix`, `perf` and `refactor` commits and breaking changes (`!`). The PR title is the changelog entry, so write it for users of the SDK. `poe release` names its PR after the first `feat`, `fix`, `perf` or `refactor` commit on the branch, because the changelog leaves out a `release:` title. The release-branch commits stand in for the PR until it merges. After the merge, the next run uses the PR title. Run the version task after you commit the change, so the commits are in the new section. History starts after v2.1.4.
 
 ### Release
 
@@ -108,14 +136,14 @@ gh pr merge --auto --squash    # merge once the required checks pass
 What happens next:
 
 1. CI runs `lint` and `test` on the PR. With auto-merge on, GitHub merges it when they pass (no review needed).
-2. On the push to `main`, CI runs `lint` and `test` again, then the `release-tag` job. It reads the version from `pyproject.toml` and, if `v<version>` doesn't exist, creates that tag with the autofix app's token. If the tag exists, it does nothing.
+2. On the push to `main`, CI runs `lint` and `test` again, then the `release-tag` job. It reads the version from `python/pyproject.toml` and, if `v<version>` doesn't exist, creates that tag with the autofix app's token. If the tag exists, it does nothing.
 3. The tag starts `publish.yml`. It checks that the tag's commit is on `main` and that the tag matches the version, then builds and publishes to PyPI through OIDC trusted publishing.
 
 Check it worked: `gh run list --workflow publish.yml -L 1`, then https://pypi.org/project/bunny-cdn-sdk/.
 
 Any PR that changes the version releases when it merges, and code PRs carry a version bump and are auto-merged by default, so a green code PR is a release. To hold one, leave auto-merge off (`gh pr merge --disable-auto`).
 Run `release` on a release branch, not `main`: the prek hook blocks commits to `main`. Only the repo owner and the app can create `v*` tags.
-`release` refuses if `pyproject.toml` is unchanged, and it does not tag.
+`release` refuses if `python/pyproject.toml` is unchanged, and it does not tag.
 
 If the `release-tag` job didn't tag (the app isn't set up, or the run failed), tag by hand:
 
@@ -130,11 +158,11 @@ uv run poe release-tag    # tag vX.Y.Z on main and push it: this publishes to Py
 ```bash
 uv run poe api-specs        # Fetch Bunny's OpenAPI specs into docs/apis/, print added/changed/removed, then run api-types
 uv run poe api-specs-check  # Fetch and compare only; exit 1 if anything changed upstream
-uv run poe api-types         # Regenerate src/bunny_cdn_sdk/models/ (TypedDicts) from docs/apis/; api-specs runs this too
+uv run poe api-types         # Regenerate python/src/bunny_cdn_sdk/models/ (TypedDicts) from docs/apis/; api-specs runs this too
 uv run poe api-types-check   # Exit 1 if the generated models are out of date
 ```
 
-`tools/fetch_api_specs.py` finds the specs listed in Bunny's docs index (https://bunny.net/docs/_llms/api-reference.txt), so new APIs are picked up automatically. Specs Bunny publishes but leaves out of the index (currently the Partner Portal spec) are listed in `EXTRA_URLS`.
+`python/tools/fetch_api_specs.py` finds the specs listed in Bunny's docs index (https://bunny.net/docs/_llms/api-reference.txt), so new APIs are picked up automatically. Specs Bunny publishes but leaves out of the index (currently the Partner Portal spec) are listed in `EXTRA_URLS`.
 Specs are saved as gzipped, pretty-printed JSON (`docs/apis/<name>.json.gz`, about 140 KB total instead of 1.6 MB). Gzip is written with `mtime=0`, so the same content always produces the same bytes.
 `docs/apis/manifest.json` (uncompressed) records each spec's source URL, `info.version`, path count and a SHA-256 of the key-sorted JSON. A spec file is rewritten only when that hash changes.
 For readable `git diff` output on the `.gz` files, run once per clone: `git config diff.gzip.textconv "gzip -dc"`.
@@ -144,11 +172,11 @@ Bunny often leaves `info.version` unchanged when a spec changes, so compare hash
 
 Configuration is in `.pre-commit-config.yaml` (pre-commit format, so Dependabot bumps hook `rev`s weekly after a 3-day cooldown; local hooks are skipped).
 
-**Code Quality (ruff):** `ruff check --fix`, `ruff format`. Local hooks that run `uv run ruff`, so the version is the one in `uv.lock`
+**Code Quality (ruff):** `ruff check --fix`, `ruff format`. Local hooks that run `uv run ruff`, so the version is the one in `python/uv.lock`
 
 **File Validation:** `check-json`, `check-toml`, `check-yaml`, `check-xml`, `check-vcs-permalinks`, `check-symlinks`, `destroyed-symlinks`, `mixed-line-ending` (LF)
 
-**Security / Safety:** `detect-private-key`, `check-merge-conflict`, `no-commit-to-branch` (blocks direct commits to `main`), `uv-audit` (`uv audit --locked` when `uv.lock`/`pyproject.toml` change; needs network, and uv's audit command is still experimental)
+**Security / Safety:** `detect-private-key`, `check-merge-conflict`, `no-commit-to-branch` (blocks direct commits to `main`), `uv-audit` (`uv audit --locked` when `python/uv.lock`/`python/pyproject.toml` change; needs network, and uv's audit command is still experimental)
 
 **GitHub config:** `check-dependabot`, `check-github-workflows` (schemas), `arbitre` (workflow lint; `default` profile, config in `.github/arbitre.yaml`), `zizmor` (Actions security audit, offline; config in `.github/zizmor.yml`). Both accept the 3-day Dependabot cooldown, which matches `exclude-newer`. arbitre must be on PATH: it is pinned in `.mise.toml` (`mise install`), and CI installs it with `jdx/mise-action`
 
@@ -165,11 +193,11 @@ uv run prek install            # Install the git pre-commit hook
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| `ci.yml` | Push/PR to `main` | `autofix` job (PRs from this repo, not Dependabot; needs the autofix app below): runs `lint-fix` and commits any changes to the PR branch with the app's token through the GitHub API (a verified commit), which starts CI on that commit; fork PRs get the diff in the `lint` job log instead. `lint` job (3.12): `test-lint-check`, `test-type`, `api-types-check`, non-blocking `test-audit`. `test` job (matrix 3.12–3.15): `test-pytest`. `release-tag` job (push to `main`, after `lint` and `test`): when the version has no `v<version>` tag, creates it with the app's token, which starts `publish.yml` |
+| `ci.yml` | Push/PR to `main` | `autofix` job (PRs from this repo, not Dependabot; needs the autofix app below): runs `lint-fix` and commits any changes to the PR branch with the app's token through the GitHub API (a verified commit), which starts CI on that commit; fork PRs get the diff in the `lint` job log instead. `lint` job (3.12): `test-lint-check`, `test-type`, `api-types-check`, non-blocking `test-audit`. `test` job (matrix 3.12–3.15): `test-pytest`. `golang` job: `mise run check` in `golang/`, and a non-blocking `mise run audit`. `release-tag` job (push to `main`, after `lint` and `test`): when the version has no `v<version>` tag, creates it with the app's token, which starts `publish.yml` |
 | `publish.yml` | Push of a `v*` tag (CI's `release-tag` job, or `poe release-tag`) | Check the tag is on `main` and matches the version, build, publish to PyPI via OIDC trusted publishing |
 | `api-specs.yml` | Weekly (Monday) and manual | `uv run poe api-specs-check`: fails when Bunny's published specs differ from `docs/apis/`; then run `api-specs` locally |
 
-All actions are pinned to commit SHAs. `arbitre` (a prek hook) checks the workflows with its `default` profile; `.github/arbitre.yaml` keeps the Dependabot cooldown at 3 days to match `[tool.uv] exclude-newer`. To update the pins, run `uv run poe deps-bump` (see [Dependency updates](#dependency-updates)). To only see the changes, run `arbitre update --diff --freeze`.
+All actions are pinned to commit SHAs. `arbitre` (a prek hook) checks the workflows with its `default` profile; `.github/arbitre.yaml` keeps the Dependabot cooldown at 3 days to match `[tool.uv] exclude-newer`. To update the pins, run `mise run deps:update:repo` (see [Dependency updates](#dependency-updates)). To only see the changes, run `arbitre update --diff --freeze`.
 
 ## Repository security settings
 
@@ -216,7 +244,7 @@ The CLI extra isn't installed. Run `uv run poe install-deps`.
 The arbitre hook needs the binary on PATH. Run `mise install` (it is pinned in `.mise.toml`).
 
 ### Lock file conflicts
-Take either side of `uv.lock`, then regenerate it without upgrading anything:
+Take either side of `python/uv.lock`, then regenerate it without upgrading anything:
 ```bash
 uv lock
 ```

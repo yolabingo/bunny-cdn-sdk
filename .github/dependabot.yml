@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # Python dependencies (pyproject.toml + uv.lock)
+  # Python dependencies (python/pyproject.toml + python/uv.lock)
   - package-ecosystem: "uv"
-    directory: "/"
+    directory: "/python"
     schedule:
       interval: "daily"
       time: "04:00"
