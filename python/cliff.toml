@@ -66,6 +66,8 @@ commit_preprocessors = [
 # Only changes that a user of the SDK or CLI sees. Docs, tests, CI, chores and merges are left out.
 commit_parsers = [
     { message = "^Merge ", skip = true },
+    # The Go SDK (golang/) has no releases; its commits are not part of this package.
+    { message = "^[a-z]+\\((go|golang)\\)", skip = true },
     { message = "^(chore|docs|test|ci|build|style|wip|release)", skip = true },
     { message = "^feat", group = "Added" },
     { message = "^fix", group = "Fixed" },
@@ -75,6 +77,8 @@ commit_parsers = [
 # Prevent commits that are breaking from being excluded by commit parsers.
 protect_breaking_commits = true
 filter_commits = false
+# Go-only commits, including breaking ones, which the scope parser above cannot skip.
+exclude_paths = ["golang/**"]
 # Order releases topologically instead of chronologically.
 topo_order = false
 # Order of commits in each group/release within the changelog.

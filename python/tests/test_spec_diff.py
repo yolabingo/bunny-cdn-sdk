@@ -9,8 +9,7 @@ from pathlib import Path
 import pytest
 
 _path = (
-    Path(__file__).resolve().parent.parent
-    / ".claude/skills/dependency-updates/scripts/spec_diff.py"
+    Path(__file__).resolve().parents[2] / ".claude/skills/dependency-updates/scripts/spec_diff.py"
 )
 _spec = importlib.util.spec_from_file_location("spec_diff", _path)
 sd = importlib.util.module_from_spec(_spec)

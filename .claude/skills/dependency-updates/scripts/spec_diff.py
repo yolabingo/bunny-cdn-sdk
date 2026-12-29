@@ -1,11 +1,13 @@
 """Summarise what changed in docs/apis/*.json.gz between a git ref and the working tree.
 
-Usage: uv run python .claude/skills/dependency-updates/scripts/spec_diff.py [REF] [SPEC...]
+Usage, from python/:
+uv run python ../.claude/skills/dependency-updates/scripts/spec_diff.py [REF] [SPEC...]
 REF defaults to HEAD; SPEC defaults to every spec in REF or the working tree. Stdlib only.
 """
 
 import gzip
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -87,6 +89,8 @@ def diff(old: dict, new: dict) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    if root := git("rev-parse", "--show-toplevel").stdout.decode().strip():
+        os.chdir(root)  # APIS is relative to the repo root, and uv runs from python/
     ref = "HEAD"
     if (
         argv

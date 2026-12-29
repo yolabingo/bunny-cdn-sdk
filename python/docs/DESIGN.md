@@ -60,7 +60,7 @@ src/bunny_cdn_sdk/
     _retry.py            # RetryTransport (composable httpx2 transport)
     _log.py              # structlog logger over stdlib `bunny_cdn_sdk`, secret redaction
     _typecheck.py        # DEBUG-only check of responses against their spec types
-    models/              # TypedDicts generated from docs/apis/ (tools/gen_types.py)
+    models/              # TypedDicts generated from ../../docs/apis/ (tools/gen_types.py)
     core.py              # CoreClient
     storage.py           # StorageClient
     shield.py            # ShieldClient
@@ -258,7 +258,7 @@ Key names (a deliberate deviation from the bare API, decided Dec 2026): `create_
 
 Scoped keys authenticate with the same `AccessKey` header (prefix `bnyscpd_`); the `Key` returned by create/copy is a secret and DEBUG logs redact it by name.
 
-`Resources` is keyed by resource type, which is the permission's prefix in PascalCase (`PullZone` for `PullZone.Read`), although the spec's prose shows lowercase examples. [scoped-api-key-permissions.json](scoped-api-key-permissions.json) is the `get_scoped_api_key_permissions()` response captured from the live API in December 2026 (account owner's view): every resource type, its permissions, and which are `WildcardOnly`. Refresh it with `bunnycdn --output-format json api-key permissions > docs/scoped-api-key-permissions.json`.
+`Resources` is keyed by resource type, which is the permission's prefix in PascalCase (`PullZone` for `PullZone.Read`), although the spec's prose shows lowercase examples. [scoped-api-key-permissions.json](../../docs/scoped-api-key-permissions.json) is the `get_scoped_api_key_permissions()` response captured from the live API in December 2026 (account owner's view): every resource type, its permissions, and which are `WildcardOnly`. Refresh it from `python/` with `bunnycdn --output-format json api-key permissions > ../docs/scoped-api-key-permissions.json`.
 
 ## 6. Service: Storage API (`storage.py`)
 

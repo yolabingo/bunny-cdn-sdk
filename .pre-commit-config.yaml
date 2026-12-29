@@ -21,16 +21,16 @@ repos:
 
   - repo: local
     hooks:
-      # ruff from uv.lock, so the hooks and `uv run ruff` never differ in version.
+      # ruff from python/uv.lock, so the hooks and `uv run ruff` never differ in version.
       - id: ruff
         name: ruff check
-        entry: uv run ruff check --fix --force-exclude
+        entry: uv run --project python ruff check --fix --force-exclude
         language: system
         types_or: [python, pyi]
         require_serial: true
       - id: ruff-format
         name: ruff format
-        entry: uv run ruff format --force-exclude
+        entry: uv run --project python ruff format --force-exclude
         language: system
         types_or: [python, pyi]
         require_serial: true
@@ -44,9 +44,9 @@ repos:
       # Runs when deps change, and on every `prek run --all-files` (so test-lint / test-all / CI).
       - id: uv-audit
         name: uv audit (dependency vulnerabilities)
-        entry: uv audit --locked --preview-features audit-command
+        entry: uv --directory python audit --locked --preview-features audit-command
         language: system
-        files: ^(uv\.lock|pyproject\.toml)$
+        files: ^python/(uv\.lock|pyproject\.toml)$
         pass_filenames: false
 
   # GitHub Actions security audit; config in .github/zizmor.yml. Offline by default.

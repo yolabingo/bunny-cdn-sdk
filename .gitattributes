@@ -10,4 +10,6 @@ docs/apis/*.json.gz diff=gzip
 
 # Generated files: collapsed in GitHub PR diffs and excluded from language stats.
 uv.lock linguist-generated=true
+mise.lock linguist-generated=true
+golang/models/** linguist-generated=true
 docs/apis/** linguist-generated=true
