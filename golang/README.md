@@ -73,7 +73,19 @@ A request fails when Bunny takes more than 60 seconds to start answering. Set an
 
 ## Logging
 
-The SDK logs to `slog.Default()`, or to the logger from `WithLogger`: failed requests, connection errors and retries at debug level, with secrets redacted.
+The SDK logs structured events to `slog.Default()`, or to your own logger. Your handler sets the format, level and destination. For JSON:
+
+```go
+logger := slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
+client := bunnycdn.NewCoreClient(apiKey, bunnycdn.WithLogger(logger))
+```
+
+| Event | Level |
+|---|---|
+| `bunnycdn: request_failed`, `request_error`, `request_retry` | debug |
+| `bunnycdn: response_type_mismatch` | warn |
+
+Secrets are redacted by name (keys, passwords, tokens), but a failed request logs its full bodies, so treat debug logs as sensitive.
 
 ## Development
 

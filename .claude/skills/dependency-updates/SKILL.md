@@ -1,15 +1,13 @@
 ---
 name: dependency-updates
-description: Routine maintenance for the bunny-cdn-sdk repo. Bump dependencies and tool pins (python/uv.lock, prek hooks, GitHub Action SHAs, mise tools, uv), then apply Bunny API spec changes to the SDK (new endpoints, new fields, removed or renamed types). Use when the user asks to "update deps", "bump versions", "check for Bunny API changes", "refresh the specs" or do routine maintenance, or when a Dependabot PR or api-specs.yml fails. At the end, the skill records what it learned.
+description: Routine maintenance for the bunny-cdn-sdk repo, Python and Go. Bump dependencies and tool pins (python/uv.lock, Go tools, prek hooks, GitHub Action SHAs, mise tools, uv), then apply Bunny API spec changes to the SDK (new endpoints, new fields, removed or renamed types). Use when the user asks to "update deps", "bump versions", "check for Bunny API changes", "refresh the specs" or do routine maintenance, or when a Dependabot PR or api-specs.yml fails. At the end, the skill records what it learned.
 ---
 
 # Dependency and Bunny API updates
 
-`uv run poe` commands run from `python/`, where the Python package lives. Paths in this skill are relative to the repo root.
+Run `uv run poe` commands from `python/`. Paths in this skill are relative to the repo root.
 
-This procedure has two parts: Part A (dependencies) and Part B (the Bunny API). Do the two parts on one branch.
-
-Use the poe tasks and the local tools. Do not search the web for a version that a local tool can find. For poe rules, see the `poe-tasks` skill.
+Do Part A (dependencies) and Part B (the Bunny API) on one branch. Do not search the web for a version that a local tool can find.
 
 ## Part A: Dependencies
 
@@ -31,10 +29,11 @@ Use the poe tasks and the local tools. Do not search the web for a version that 
    6. Change the `uv` pin in `.mise.toml` and the `uv_build>=X,<Y` bound in `[build-system]` of `python/pyproject.toml` together.
 3. Do not change a lower bound in `python/pyproject.toml` by hand. Use `uv add 'pkg>=X.Y'`. Raise a bound only when the code needs the newer version.
 4. Do not change the Python versions (the `ci.yml` matrix and `python/.python-version`) unless the user asks.
-5. Do the checks with the uv version that mise pins. Do not use a different `uv` on PATH (see Lessons). `test-all` also runs `uv audit`, because the prek hooks include it:
+5. Do the checks. mise uses the `uv` version that it pins:
    ```bash
-   mise install
-   mise exec -- uv run poe test-all
+   mise run install
+   mise run check
+   mise run audit
    ```
 6. A change to dependencies only does not change `python/src/bunny_cdn_sdk/`. Do not bump the package version for it.
 
@@ -50,12 +49,12 @@ Use the poe tasks and the local tools. Do not search the web for a version that 
    uv run --project python python .claude/skills/dependency-updates/scripts/spec_diff.py [REF] [spec ...]
    git diff python/src/bunny_cdn_sdk/models/
    ```
-   The script shows the operations that were added or removed. It also shows the operation fields that changed, with a count, and the schema properties or other schema fields that changed (for example `enum`), and changes to top-level fields (`info`). REF is `HEAD` if you do not give it. After you commit the specs, use `origin/main` as REF.
+   The script shows the operations, schema fields and `info` fields that changed. REF is `HEAD` if you do not give it. After you commit the specs, use `origin/main` as REF.
 3. Sort the changes:
    - The SDK has clients for these specs only: `core`, `shield`, `logging`, `storage`, `partner`. For a change to a different spec, keep the new spec file and do nothing more. Do not add a new client unless the user asks.
    - A change to `description`, `security` or `summary` only needs no SDK change.
    - For a new field on a schema, the new TypedDicts already include the field. Find the CLI commands that use the model: `grep -rn <Model> python/src/bunny_cdn_sdk/cli`. If a command has a fixed list of options, ask the user if they want an option for the field.
-   - For a removed or renamed type, run `uv run poe test-type`. Correct each annotation that it shows. `python/tests/test_spec_conformance.py` finds requests that are no longer in the spec, or that have a different response type.
+   - For a removed or renamed type, run `uv run poe test-type`. Correct each annotation that it shows. `python/tests/test_spec_conformance.py` finds requests that are no longer in the spec, or that have a different response type or unknown body fields.
    - For a new operation in a spec that has a client, add a method. Use step 4.
 4. Add a method. The example is `resolve_dns_zone` for `GET /dnszone/resolve`.
    1. In `python/src/bunny_cdn_sdk/<client>.py`, put the method near the related methods. Use `self._json(METHOD, f"{self.base_url}/path", params=..., json=..., expect=<ResponseModel>)`.
@@ -65,8 +64,8 @@ Use the poe tasks and the local tools. Do not search the web for a version that 
    5. Add a row to the client table in `python/docs/DESIGN.md`. The API-fidelity rule in CLAUDE.md requires this row.
    6. Add a CLI command in `python/src/bunny_cdn_sdk/cli/` only if the user asks. Then run `uv run poe cli-docs` and update the `bunnycdn-cli` skill.
    7. If you add or change a log event, update `python/docs/LOGGING.md` and the logging skill.
-5. Do the checks: `mise exec -- uv run poe test-all`. Do not run the smoke tests unless the user asks.
-6. Make the same change in the Go SDK: add or correct the method in `golang/<client>.go` and its row in `golang/<client>_test.go`. Then run `mise run //golang:check`.
+5. Make the same change in the Go SDK: add or correct the method in `golang/<client>.go` and its row in `golang/<client>_test.go`.
+6. Do the checks: `mise run check`. Do not run the smoke tests unless the user asks.
 7. Bump the Python package version. Any change to `python/src/bunny_cdn_sdk/` needs one bump, and new generated models are such a change.
    - Put the bump in its own `chore: release vX.Y.Z` commit. The version task also writes `python/CHANGELOG.md`. Include that file in the commit.
    - Use `version-minor` for a new method. Use `version-patch` for a correction or a change to types only.
