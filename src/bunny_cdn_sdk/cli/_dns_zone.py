@@ -287,7 +287,10 @@ def update_record(
             if "Value" in updates:
                 updates["Value"] = checked
         # Apply update
-        after = client.update_dns_record(zone_id, record_id, **updates)
+        client.update_dns_record(zone_id, record_id, **updates)
+        # The API answers 204 with no body, so read the record back.
+        records_after = client.get_dns_zone(zone_id).get("Records") or []
+        after = next((r for r in records_after if r.get("Id") == record_id), {})
         # D-15: json mode outputs updated resource
         if state.json_output:
             output_result(after, json_mode=True)

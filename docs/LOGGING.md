@@ -165,7 +165,7 @@ the exception message leaves out.
 
 Retries are off by default. When on, the SDK retries:
 
-- **Any request:** 429s (honouring `Retry-After`) and connection errors.
+- **Any request:** 429s (honouring `Retry-After`, up to 60 seconds; not for bodies streamed from a file) and connection errors.
 - **Only GET, HEAD, OPTIONS and DELETE:** 5xx responses and timeouts, because those methods are
   safe to repeat.
 

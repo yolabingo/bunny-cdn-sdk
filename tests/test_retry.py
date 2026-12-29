@@ -13,6 +13,7 @@ from bunny_cdn_sdk import RetryTransport
 from bunny_cdn_sdk._client import _BaseClient
 from bunny_cdn_sdk._exceptions import (
     BunnyConnectionError,
+    BunnyRateLimitError,
     BunnyServerError,
     BunnyTimeoutError,
 )
@@ -448,3 +449,25 @@ def test_retry_after_is_capped() -> None:
     transport = RetryTransport(httpx2.MockTransport(lambda r: httpx2.Response(200)))
     response = httpx2.Response(429, headers={"Retry-After": "3600"})
     assert transport._backoff_delay(0, response) == pytest.approx(60.0)
+
+
+def test_streamed_body_is_not_resent(tmp_path) -> None:
+    """The first attempt uses up an open file, so a retry would upload an empty one."""
+    bodies: list[bytes] = []
+
+    def upload(data) -> None:
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            bodies.append(request.read())
+            return httpx2.Response(429 if len(bodies) == 1 else 201, json={})
+
+        _client_with_retry(handler)._request("PUT", _URL, content=data)
+
+    path = tmp_path / "f"
+    path.write_bytes(b"payload")
+    with patch("time.sleep"):
+        with path.open("rb") as fh, pytest.raises(BunnyRateLimitError):
+            upload(fh)
+        assert bodies == [b"payload"]
+        bodies.clear()
+        upload(b"payload")
+    assert bodies == [b"payload", b"payload"]

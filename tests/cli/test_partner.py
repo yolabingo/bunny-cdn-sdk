@@ -149,6 +149,14 @@ def test_invoice_explicit_path(runner, tmp_path) -> None:
     assert out.read_bytes() == b"%PDF-2"
 
 
+def test_invoice_unwritable_path_is_a_clean_error(runner, tmp_path) -> None:
+    with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:
+        M.return_value.download_invoice_pdf.return_value = b"%PDF"
+        result = _invoke(runner, f"customer invoice u1 7 -o {tmp_path / 'missing' / 'x.pdf'}")
+    assert result.exit_code == 1
+    assert "No such file" in result.output
+
+
 def test_invoice_stdout(runner, tmp_path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:

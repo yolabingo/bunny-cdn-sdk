@@ -32,6 +32,12 @@ _SECRET_NAME = re.compile(
 _SECRET_QUERY = re.compile(
     r"([?&][^=&#\s]*(?:key|password|secret|token|signature)[^=&#\s]*=)[^&#\s]*", re.IGNORECASE
 )
+# The same inside a percent-encoded URL, e.g. purge_url's ``?url=https%3A...%3Ftoken%3D...``.
+_SECRET_ENCODED_QUERY = re.compile(
+    r"(%(?:3F|26)(?:(?!%3D|%26)[^=&#\s])*(?:key|password|secret|token|signature)"
+    r"(?:(?!%3D|%26)[^=&#\s])*%3D)(?:(?!%26)[^&#\s])*",
+    re.IGNORECASE,
+)
 
 _stdlib_logger = logging.getLogger("bunny_cdn_sdk")
 
@@ -45,7 +51,8 @@ def redact(value: Any, name: str = "") -> Any:
     if isinstance(value, list | tuple):
         return [redact(v) for v in value]
     if isinstance(value, str):
-        return _SECRET_QUERY.sub(rf"\1{REDACTED}", value)
+        value = _SECRET_QUERY.sub(rf"\1{REDACTED}", value)
+        return _SECRET_ENCODED_QUERY.sub(rf"\1{REDACTED}", value)
     return value
 
 

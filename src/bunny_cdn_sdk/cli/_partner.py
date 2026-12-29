@@ -223,7 +223,10 @@ def customer_invoice(
             sys.stdout.buffer.write(pdf)
             sys.stdout.buffer.flush()
         else:
-            Path(path).write_bytes(pdf)
+            try:
+                Path(path).write_bytes(pdf)
+            except OSError as exc:
+                raise ValueError(str(exc)) from exc
         err_console.print(
             f"Wrote invoice {billing_record_id} to {'stdout' if path == '-' else path}."
         )

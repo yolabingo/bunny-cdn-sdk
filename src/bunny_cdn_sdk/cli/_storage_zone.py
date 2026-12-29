@@ -100,7 +100,8 @@ def update_zone(
         # D-12: fetch before state
         before = client.get_storage_zone(id)
         # Apply update
-        after = client.update_storage_zone(id, **updates)
+        client.update_storage_zone(id, **updates)
+        after = client.get_storage_zone(id)  # the update answers 204 with no body
         # D-15: json mode outputs updated resource
         if state.json_output:
             output_result(after, json_mode=True)

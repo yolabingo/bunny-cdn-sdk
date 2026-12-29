@@ -125,3 +125,12 @@ def test_http_context_unreadable_bodies_fall_back_to_stream() -> None:
     assert ctx["request_body"] == "<stream>"
     assert ctx["response_body"] == "<stream>"
     assert ctx["status"] == 200
+
+
+def test_redacts_secrets_in_percent_encoded_urls() -> None:
+    from bunny_cdn_sdk._log import redact
+
+    url = "https://api.bunny.net/purge?url=https%3A%2F%2Fc.example%2Ff%3Ftoken%3Dabc%26a%3D1&async=true"
+    assert redact(url) == url.replace("abc", "***")
+    # an encoded & inside a plain secret value is part of the secret
+    assert redact("https://x/?token=ab%26cd&a=1") == "https://x/?token=***&a=1"
