@@ -44,7 +44,7 @@ Every record carries the event's fields twice:
 | `event` | When | Fields |
 |---|---|---|
 | `request_failed` | The API answered with an HTTP error (4xx/5xx), just before the SDK raises `BunnyAPIError` or a subclass | `method`, `url`, `status`, `request_headers`, `request_body`, `response_headers`, `response_body` |
-| `request_error` | The request never got an answer: connection error or timeout, before `BunnyConnectionError` / `BunnyTimeoutError` | `method`, `url`, `error` |
+| `request_error` | The request never got an answer: connection error (refused, reset or dropped) or timeout, before `BunnyConnectionError` / `BunnyTimeoutError` | `method`, `url`, `error` |
 | `request_retry` | Before each retry, only when retries are on (`max_retries=` or your own `RetryTransport`) | `method`, `url`, `attempt`, `max_retries`, `delay` (seconds), `reason` (e.g. `HTTP 503`, or the network error) |
 | `response_type_mismatch` | A successful response doesn't match the spec type the method is annotated with | `method`, `url`, `spec_type`, `mismatches` (up to 20 entries like `$.Items[0].Size: expected float, got str`), `more` (how many were cut) |
 | `response_type_check_skipped` | The type check itself failed; the call is unaffected | `method`, `url`, plus the traceback |

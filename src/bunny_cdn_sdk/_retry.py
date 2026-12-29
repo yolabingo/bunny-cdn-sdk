@@ -127,6 +127,7 @@ class RetryTransport(httpx2.BaseTransport):
                 response = self._inner.handle_request(request)
                 if self._should_retry_response(response, safe=safe) and attempt < self._max_retries:
                     reason = f"HTTP {response.status_code}"
+                    response.close()  # return the connection to the pool before the retry
                     continue
             except (httpx2.ConnectError, httpx2.ConnectTimeout) as exc:
                 # The request never reached the server, so resending is always safe.

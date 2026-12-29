@@ -96,6 +96,22 @@ def _client_with_retry(
 # ---------------------------------------------------------------------------
 
 
+def test_closes_each_response_it_retries() -> None:
+    """An unclosed response keeps its connection checked out of the pool."""
+    responses: list[httpx2.Response] = []
+
+    class Inner(httpx2.BaseTransport):
+        def handle_request(self, request: httpx2.Request) -> httpx2.Response:
+            status = 503 if len(responses) < 2 else 200
+            responses.append(httpx2.Response(status, stream=httpx2.ByteStream(b"{}")))
+            return responses[-1]
+
+    with patch("time.sleep"):
+        RetryTransport(Inner(), max_retries=3).handle_request(httpx2.Request("GET", _URL))
+
+    assert [r.is_closed for r in responses] == [True, True, False]
+
+
 def test_retries_on_503() -> None:
     """RetryTransport retries on 5xx and returns 200 on success."""
     handler, calls = _make_flaky_handler(fail_count=2, fail_status=503)

@@ -446,7 +446,7 @@ BunnySDKError
 │   ├── BunnyNotFoundError         (404)
 │   ├── BunnyRateLimitError        (429)
 │   └── BunnyServerError           (5xx)
-├── BunnyConnectionError       (network failure)
+├── BunnyConnectionError       (network failure: refused, reset or dropped connection)
 │   └── BunnyTimeoutError      (request timeout)
 ```
 
