@@ -4,8 +4,6 @@
 
 A typed Python SDK for the [Bunny CDN](https://bunny.net) REST API.
 
-This package does not aim to cover every bunny.net API. It currently focuses on CDN, DNS, storage, Shield, request-log, Partner Portal and basic video-library workflows.
-
 ```bash
 uv add bunny-cdn-sdk                              # add the SDK to your project
 uvx --from 'bunny-cdn-sdk[cli]' bunnycdn --help   # run the bunnycdn CLI without installing
@@ -31,23 +29,9 @@ uv tool install 'bunny-cdn-sdk[cli]'              # or install it on your PATH
 
 ## Scope
 
-Supported today:
+Covered: pull zones, edge rules, load balancers, storage zones and files, DNS, Shield, request logs, the Partner Portal, scoped API keys, purge, statistics, billing, and managing video libraries. The CLI covers the most common of these.
 
-- Core Platform API coverage for pull zones, storage zones, DNS zones, pull zone tags, scoped API keys, purge, regions, countries, statistics, billing, and stream video library CRUD.
-- Edge Storage file operations through `StorageClient`: upload, download, list, and delete.
-- Shield (WAF, rate limits, access lists, bot detection, event logs, metrics) through `ShieldClient`.
-- Partner Portal API (customers, billing, pricing, products, audit logs) through `PartnerClient`.
-- Pull zone request logs through `LoggingClient`.
-- Load balancers and pull zone edge rules through `CoreClient`.
-- Optional CLI for the most common operations (pull zone tags are SDK-only).
-
-Not supported yet:
-
-- Core Platform API resources outside the current clients, including users, account audit logs, search, the legacy `GET /apikey` listing, and affiliate endpoints.
-- Product APIs outside Core, Shield, Partner, Logging, and Edge Storage file operations, including Origin Errors, the full Stream API surface beyond video library CRUD, Edge Scripting, and Magic Containers.
-- Advanced Storage API capabilities beyond basic file management if Bunny adds endpoints that are not represented by `upload`, `download`, `list`, and `delete`.
-
-If you need an endpoint that exists in the Bunny docs but not in this SDK, that endpoint is currently omitted rather than wrapped behind a partial or unstable abstraction.
+Not covered: users, account audit logs, search, affiliates, Origin Errors, Edge Scripting, Magic Containers, and Stream beyond video libraries.
 
 ## Quick start
 
@@ -79,17 +63,7 @@ logging.basicConfig()
 logging.getLogger("bunny_cdn_sdk").setLevel(logging.DEBUG)
 ```
 
-The CLI does the same with `--debug` (or `BUNNY_DEBUG=1`), logging to stderr.
-
-Debug logging also covers failed requests (`request_failed`: method, URL, status, request and response headers and bodies), network errors (`request_error`) and retries (`request_retry`: attempt, delay, reason). Events are built with [structlog](https://www.structlog.org/) but go through the standard `logging` logger above, so your handlers and levels decide what's shown. Secrets are replaced with `***` before anything is logged: the `AccessKey` header, fields named like keys, passwords, secrets or tokens (`Password`, `ZoneSecurityKey`, …), and such query parameters in URLs.
-
-See [docs/LOGGING.md](docs/LOGGING.md) for every event and its fields, JSON and structlog setups, logging only failures, and catching spec drift in tests.
-
-**For AI coding agents:** this repo includes a Claude skill, [`.claude/skills/bunny-cdn-sdk-logging`](../.claude/skills/bunny-cdn-sdk-logging/SKILL.md), that teaches an agent to debug failing Bunny calls with these logs. To use it in your own project, install it with the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh` 2.90+, `gh skill` is in preview), or copy the folder into your project's `.claude/skills/`:
-
-```bash
-gh skill install yolabingo/bunny-cdn-sdk .claude/skills/bunny-cdn-sdk-logging --agent claude-code
-```
+The CLI does the same with `--debug`, on stderr. Failed requests, network errors and retries are logged too, with secrets replaced by `***`. [LOGGING.md](https://github.com/yolabingo/bunny-cdn-sdk/blob/main/python/docs/LOGGING.md) lists every event and shows JSON and structlog setups.
 
 ## CoreClient
 
@@ -175,6 +149,7 @@ core.delete_dns_zone(id)
 core.add_dns_record(zone_id, **kwargs)
 core.update_dns_record(zone_id, record_id, **kwargs)
 core.delete_dns_record(zone_id, record_id)
+core.resolve_dns_zone(domain)
 ```
 
 **Video Libraries**
@@ -386,7 +361,7 @@ The CLI needs the `[cli]` extra. Run it without installing, with [`uvx`](https:/
 export BUNNY_API_KEY=...
 uvx --from 'bunny-cdn-sdk[cli]' bunnycdn pull-zone list
 uvx --from 'bunny-cdn-sdk[cli]@latest' bunnycdn --version   # refresh to the newest release
-uvx --from 'bunny-cdn-sdk[cli]==2.8.0' bunnycdn --help      # pin a version (e.g. in CI)
+uvx --from 'bunny-cdn-sdk[cli]==2.11.2' bunnycdn --help     # pin a version (e.g. in CI)
 ```
 
 Or install it as a tool, so `bunnycdn` is on your PATH:
@@ -424,26 +399,12 @@ Partner (uses --partner-api-key):
   partner        Partner Portal: customers, billing, invoices, pricing, audit logs, products
 CLI LLM Tools:
   schema         Every command, option and env var as JSON (for scripts and AI agents)
-  docs           The full command reference as Markdown (also in docs/CLI.md)
+  docs           The full command reference as Markdown
 ```
 
-Partner Portal commands need the **partner API key** (`--partner-api-key` / `BUNNY_PARTNER_API_KEY`). If it isn't set they fall back to the account key (`BUNNY_API_KEY`), which only works when that key belongs to the partner account:
+[CLI.md](https://github.com/yolabingo/bunny-cdn-sdk/blob/main/python/docs/CLI.md) describes every command and option.
 
-```
-bunnycdn partner overview | contract | pricing
-bunnycdn partner customer list
-bunnycdn partner customer get ID
-bunnycdn partner customer create EMAIL [--first-name --last-name --country --billing-email --company-name --company-vat-number --internal-notes]
-bunnycdn partner customer invite EMAIL
-bunnycdn partner customer billing ID
-bunnycdn partner customer invoice ID BILLING_RECORD_ID [-o PATH]   # default invoice-<id>.pdf; '-' = stdout
-bunnycdn partner customer pricing ID
-bunnycdn partner customer audit ID DATE [--product --resource-type --resource-id --actor-id] [--order Ascending|Descending] [--limit N] [--all]
-bunnycdn partner customer product list ID
-bunnycdn partner customer product enable|disable ID PRODUCT   # cdn, database (bunny-db), dns, magic-containers, optimizer, scripting (edge-scripting), shield, storage, stream, or 1-9
-```
-
-Auth via env vars (recommended):
+Set the credentials with env vars. `partner` commands need the **partner API key**; the fallback to `BUNNY_API_KEY` works only when that key belongs to the partner account.
 
 ```bash
 export BUNNY_API_KEY=your-account-api-key          # every command except `partner`
@@ -462,40 +423,29 @@ bunnycdn --output-format json-file --output-file zones.json pull-zone list  # JS
 
 ### AI agents
 
-For agents, the CLI works like an MCP server called through the shell: `bunnycdn schema` lists every command and its parameters as JSON, `--output-format json` returns JSON, and errors come back as one JSON line on stderr with a `retryable` flag.
+`bunnycdn schema` lists every command and parameter as JSON, `--output-format json` returns JSON, and errors come back as JSON with a `retryable` flag. [`llms.txt`](https://github.com/yolabingo/bunny-cdn-sdk/blob/main/llms.txt) is an index of the docs.
 
-The agent skill [`.github/skills/bunnycdn-cli`](../.github/skills/bunnycdn-cli/SKILL.md), in the open [Agent Skills](https://agentskills.io/specification) `SKILL.md` format, teaches an agent to use the CLI: command discovery, credentials, JSON output and errors, and running destructive commands safely. GitHub Copilot and VS Code read it from `.github/skills/`, and Claude Code through the `.claude/skills/bunnycdn-cli` symlink. To use it in another project, install it with the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh` 2.90+; `gh skill` is in preview):
+Two [Agent Skills](https://agentskills.io/specification) are in the repo: [`bunnycdn-cli`](https://github.com/yolabingo/bunny-cdn-sdk/blob/main/.github/skills/bunnycdn-cli/SKILL.md) for using the CLI safely, and [`bunny-cdn-sdk-logging`](https://github.com/yolabingo/bunny-cdn-sdk/blob/main/.claude/skills/bunny-cdn-sdk-logging/SKILL.md) for debugging failed calls. Install them in your project with the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (2.90+), or copy the folders:
 
 ```bash
-gh skill install yolabingo/bunny-cdn-sdk .github/skills/bunnycdn-cli                       # GitHub Copilot (default agent)
-gh skill install yolabingo/bunny-cdn-sdk .github/skills/bunnycdn-cli --agent claude-code   # or codex, cursor, gemini-cli, ...
-gh skill install yolabingo/bunny-cdn-sdk .github/skills/bunnycdn-cli@vX.Y.Z --scope user   # pin a release tag; install for your user
-gh skill update                                                                                    # later: pull newer versions
+gh skill install yolabingo/bunny-cdn-sdk .github/skills/bunnycdn-cli --agent claude-code   # or codex, cursor, ...
+gh skill install yolabingo/bunny-cdn-sdk .claude/skills/bunny-cdn-sdk-logging --agent claude-code
 ```
 
-Without a version, `gh` would use the latest GitHub Release. This repo publishes git tags but no GitHub Releases, so `gh` installs from `main`, which may be ahead of PyPI. To match your installed CLI, pin its tag: `@v` plus the version `bunnycdn --version` prints. Releases after v2.9.0 include the skill. Or copy the `bunnycdn-cli` folder into the project's skills folder (`.github/skills/`, `.claude/skills/` or `.agents/skills/`). [`llms.txt`](../llms.txt) gives agents an index of the docs.
+`gh` installs from `main`. To match an installed CLI, add its version to the path: `bunnycdn-cli@v2.11.2`.
 
 ### Scripts and other machine use
 
-The CLI uses [Rich](https://github.com/Textualize/rich) for tables, colours and boxed help. For scripts, CI and other programs:
-
-- **Dates:** `--from`/`--to` (and other date inputs) take `YYYY-MM-DD`, an ISO timestamp (`2026-11-16T08:00Z`; no zone means UTC), or a relative time: `now`, `today`, `yesterday`, `30m`, `24h`, `7d`, `2w`. Defaults: `stats` and `load-balancer stats`/`pull-zones`/`account-stats` cover the last 7 days through today; `logs` covers the last 24 hours (logs are kept for 3 days, and a query spans at most 3 days).
-- **Help:** commands whose input format isn't obvious (`--set KEY=VALUE`, DNS records, storage paths, …) end their `--help` with examples.
-- **Debugging:** `--debug` (or `BUNNY_DEBUG=1`) logs SDK debug output to stderr, secrets redacted: failed requests with their headers and bodies, retries, and API responses that differ from Bunny's spec.
-- **DNS records:** `record add` and `record update` take the type by name (`--type AAAA`) and check that A/AAAA values are valid IPv4/IPv6 addresses before calling the API.
-- **Data:** pass `--output-format` before the command (or set `BUNNY_OUTPUT_FORMAT`):
-  - `human` (default): Rich tables and text.
-  - `json`: plain JSON on stdout.
-  - `jsonl`: [JSON Lines](https://jsonlines.org/) on stdout: each item of a list on its own line as compact JSON; a single object is one line.
-  - `json-file`: JSON written to the file named by `--output-file PATH`, which is created or overwritten and must end in `.json`. Without `--output-file`, or with an empty one or `TEMPFILE`, it goes to a new, uniquely named file in the system temp directory (Python `tempfile`), for example `bunnycdn-partner-customer-list-k3j9x2.json`; the name uses the command's sub-command words, never argument values, so IDs and emails don't appear in file listings, and these files aren't deleted automatically. Either way only the path is printed on stdout. `--output-file` with any other format is a usage error.
-
-  Errors and progress notes go to stderr; failures exit non-zero.
-- **Errors:** with `json`, `jsonl` or `json-file`, a failure prints one JSON line to stderr and exits 1:
+- **Output:** pass `--output-format` before the command, or set `BUNNY_OUTPUT_FORMAT`:
+  - `human` (default): tables and text.
+  - `json`: JSON on stdout.
+  - `jsonl`: one compact JSON object per line.
+  - `json-file`: JSON in the file that `--output-file PATH` names (it must end in `.json`), or in a new temp file, which isn't deleted automatically. Only the path is printed.
+- **Errors** go to stderr. With a JSON format, an error is one JSON line and exits 1:
   `{"error": {"code": "rate_limited", "message": "Rate limited. Try again later.", "status": 429, "retryable": true}}`.
-  Codes: `authentication_failed`, `not_found`, `rate_limited`, `server_error`, `api_error`, `timeout`, `connection_error`, `sdk_error`, `invalid_argument`, `missing_api_key`, `missing_storage_auth`, `output_error` (`json-file` could not be written). `retryable` is true only for rate limits, 5xx errors, timeouts and connection errors. Bad usage (unknown option, invalid value) still exits 2 with plain text.
-- **Colour:** set `NO_COLOR=1` (or `TERM=dumb`) to drop ANSI colour codes. Rich also drops them on its own when stdout isn't a terminal.
-- **Help:** set `BUNNY_PLAIN_HELP=1` for plain-text `--help`, without boxes. Usage errors keep their box.
-- **Discovery:** `bunnycdn schema` prints every command with its arguments, options, types, choices, defaults and env vars as JSON (`schema_version` marks the format). An AI agent can read it once instead of walking `--help` page by page. Every `--help` ends with a footer pointing here.
+  `retryable` is true for rate limits, 5xx errors, timeouts and connection errors. Codes: `authentication_failed`, `not_found`, `rate_limited`, `server_error`, `api_error`, `timeout`, `connection_error`, `sdk_error`, `invalid_argument`, `missing_api_key`, `missing_storage_auth`, `output_error`. Bad usage exits 2 with plain text.
+- **Dates** take `YYYY-MM-DD`, an ISO timestamp (UTC if it has no zone), or a relative time: `now`, `today`, `yesterday`, `30m`, `24h`, `7d`, `2w`. Statistics default to the last 7 days, and `logs` to the last 24 hours.
+- **Plain text:** `NO_COLOR=1` drops colours, which also happens when stdout isn't a terminal. `BUNNY_PLAIN_HELP=1` drops the boxes in `--help`.
 
 ```bash
 export NO_COLOR=1 BUNNY_PLAIN_HELP=1
@@ -506,11 +456,4 @@ bunnycdn schema | jq -r '.commands[].command'   # every command
 
 ## Requirements
 
-- Python 3.12+
-- [httpx2](https://www.python-httpx2.org/)
-- [structlog](https://www.structlog.org/) (debug logging; it never configures structlog globally)
-
-CLI requirements are optional:
-
-- Install with `uv tool install 'bunny-cdn-sdk[cli]'` (or `uv add 'bunny-cdn-sdk[cli]'` inside a project)
-- CLI dependencies: [`cyclopts`](https://cyclopts.readthedocs.io/) and [`rich`](https://rich.readthedocs.io/)
+Python 3.12+, [httpx2](https://www.python-httpx2.org/) and [structlog](https://www.structlog.org/). The `cli` extra adds [cyclopts](https://cyclopts.readthedocs.io/) and [rich](https://rich.readthedocs.io/).

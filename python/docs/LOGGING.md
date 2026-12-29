@@ -157,26 +157,6 @@ sdk_logger.setLevel(logging.DEBUG)
 sdk_logger.propagate = False
 ```
 
-Every failure still raises an exception: `BunnyAPIError` and its subclasses, or
-`BunnyConnectionError`/`BunnyTimeoutError`. Logging adds the request and response detail that
-the exception message leaves out.
-
-### Seeing retries
-
-Retries are off by default. When on, the SDK retries:
-
-- **Any request:** 429s (honouring `Retry-After`, up to 60 seconds; not for bodies streamed from a file) and connection errors.
-- **Only GET, HEAD, OPTIONS and DELETE:** 5xx responses and timeouts, because those methods are
-  safe to repeat.
-
-Each retry logs a `request_retry` event:
-
-```python
-from bunny_cdn_sdk import CoreClient
-
-core = CoreClient(api_key="...", max_retries=3)  # backoff_base=0.5 by default
-```
-
 ### Catching spec drift in your tests
 
 With pytest's `caplog`, a test can fail when a real response no longer matches the SDK's types.
@@ -202,14 +182,5 @@ def test_pull_zones_match_spec(caplog, core_client):
 When the `bunny_cdn_sdk` logger isn't enabled for DEBUG, logging costs one level check per
 request. Detail fields and type checks are only built when DEBUG is on.
 
-With DEBUG on, every JSON response is walked against its type, and failed requests log full
-bodies. That's fine for debugging, scripts and test suites. Think twice before running it on
-a busy production path: enable it on demand, for example from an environment variable:
-
-```python
-import logging
-import os
-
-if os.environ.get("BUNNY_DEBUG"):
-    logging.getLogger("bunny_cdn_sdk").setLevel(logging.DEBUG)
-```
+With DEBUG on, every JSON response is checked against its type and failed requests log full bodies,
+so keep it off on busy production paths and turn it on when you need it.

@@ -1,6 +1,6 @@
 # Design: bunny-cdn-sdk
 
-## 1. Overview
+## Overview
 
 A thin, typed Python SDK wrapping the Bunny CDN REST APIs using `httpx2`.
 
@@ -13,7 +13,7 @@ A thin, typed Python SDK wrapping the Bunny CDN REST APIs using `httpx2`.
 - Each API service is a separate client with its own credentials
 - Optional retry with exponential backoff via `max_retries` constructor kwarg or a composable `RetryTransport`
 
-## 2. Bunny CDN API Landscape
+## Bunny CDN API Landscape
 
 | API | Base URL | Auth Key | Scope |
 |-----|----------|----------|-------|
@@ -22,9 +22,6 @@ A thin, typed Python SDK wrapping the Bunny CDN REST APIs using `httpx2`.
 | **Shield** | `https://api.bunny.net/shield` | Account API key | Shield zones, WAF rules and custom rules, rate limits, access lists, bot detection, event logs, metrics |
 | **Partner** | `https://api.bunny.net/partner` | Partner API key (the partner account's API key) | Partner Portal: customers, invites, overviews, audit logs, contract, billing and invoice PDFs, pricing, customer products |
 | **Logging** | `https://logging.bunnycdn.com` | Account API key | Pull zone request logs (v2 JSON) |
-| **Stream** | `https://video.bunnycdn.com` | Library API key | Videos (CRUD + upload), Collections |
-
-Edge Scripting and Magic Containers share the Core base URL and account API key — deferred to a future version.
 
 ### Authentication
 
@@ -36,12 +33,6 @@ All APIs use the same header: `AccessKey: <key>`. The key value differs per serv
 - `page=0`: returns plain JSON array (all items)
 - `page>=1`: returns `{"Items": [...], "CurrentPage": int, "TotalItems": int, "HasMoreItems": bool}`
 
-### Pagination (Stream API)
-
-- Query params: `page` (int), `itemsPerPage` (int)
-- Always returns: `{"items": [...], "currentPage": int, "totalItems": int, "itemsPerPage": int}`
-- Note: camelCase fields vs Core's PascalCase
-
 ### Error Responses
 
 - `401` — bad API key
@@ -49,7 +40,7 @@ All APIs use the same header: `AccessKey: <key>`. The key value differs per serv
 - `429` — rate limited (documented for purges: per-account token buckets)
 - `5xx` — server error
 
-## 3. Package Structure
+## Package Structure
 
 ```
 src/bunny_cdn_sdk/
@@ -72,9 +63,7 @@ src/bunny_cdn_sdk/
 
 Private modules (`_`-prefixed) are internal. Users import from the package root.
 
-Note: `stream.py` (StreamClient) is planned but not yet implemented — deferred to a future milestone.
-
-## 4. Client Architecture
+## Client Architecture
 
 ### Base Client (`_client.py`)
 
@@ -122,7 +111,6 @@ StorageClient(_BaseClient)     — base_url = "https://{region}.storage.bunnycdn
 ShieldClient(_BaseClient)      — base_url = "https://api.bunny.net/shield"
 PartnerClient(_BaseClient)     — base_url = "https://api.bunny.net/partner"
 LoggingClient(_BaseClient)     — base_url = "https://logging.bunnycdn.com"
-StreamClient(_BaseClient)      — base_url = "https://video.bunnycdn.com"  [planned]
 ```
 
 Each service sets its own `base_url` default. Users provide the appropriate API key: the account API key for Core, Shield and Logging, and the partner API key for Partner. The CLI reads them from `BUNNY_API_KEY` and `BUNNY_PARTNER_API_KEY` (`partner` commands fall back to `BUNNY_API_KEY`).
@@ -139,7 +127,7 @@ A composable `httpx2.BaseTransport` that wraps any inner transport and adds retr
 
 Used automatically when `max_retries > 0` is passed to a service client constructor. Can also be composed manually for advanced cases (custom connection pools, timeouts).
 
-## 5. Service: Core API (`core.py`)
+## Service: Core API (`core.py`)
 
 Constructor: `CoreClient(api_key: str, base_url: str = "https://api.bunny.net", *, client: httpx2.Client | None = None, max_retries: int = 0, backoff_base: float = 0.5)`
 
@@ -260,7 +248,7 @@ Scoped keys authenticate with the same `AccessKey` header (prefix `bnyscpd_`); t
 
 `Resources` is keyed by resource type, which is the permission's prefix in PascalCase (`PullZone` for `PullZone.Read`), although the spec's prose shows lowercase examples. [scoped-api-key-permissions.json](../../docs/scoped-api-key-permissions.json) is the `get_scoped_api_key_permissions()` response captured from the live API in December 2026 (account owner's view): every resource type, its permissions, and which are `WildcardOnly`. Refresh it from `python/` with `bunnycdn --output-format json api-key permissions > ../docs/scoped-api-key-permissions.json`.
 
-## 6. Service: Storage API (`storage.py`)
+## Service: Storage API (`storage.py`)
 
 Constructor: `StorageClient(zone_name: str, password: str, region: str = "falkenstein", *, client: httpx2.Client | None = None, max_retries: int = 0, backoff_base: float = 0.5)`
 
@@ -292,7 +280,7 @@ URL pattern: `/{storage_zone}/{path}`
 - `delete()` returns `None`
 - `list()` returns `list[StorageObject]` (no pagination — flat directory listing)
 
-## 6a. Service: Shield API (`shield.py`)
+## Service: Shield API (`shield.py`)
 
 Constructor: `ShieldClient(api_key: str, base_url: str = "https://api.bunny.net/shield", *, client: httpx2.Client | None = None, max_retries: int = 0, backoff_base: float = 0.5)`
 
@@ -362,7 +350,7 @@ Quirks:
 - `get_event_logs` takes `date` as `MM-dd-yyyy`.
 - Shield responses are returned unwrapped (`{data, page, error}`). Only `iter_*` strip the envelope.
 
-## 6b. Service: Logging API (`logs.py`)
+## Service: Logging API (`logs.py`)
 
 Constructor: `LoggingClient(api_key: str, base_url: str = "https://logging.bunnycdn.com", *, client: httpx2.Client | None = None, max_retries: int = 0, backoff_base: float = 0.5)`
 
@@ -377,7 +365,7 @@ Quirks:
 - `iter_logs` pins the `from`/`to` window the API resolved on the first page, so the window does not shift between pages.
 - Only the v2 JSON endpoint is wrapped. The v1 legacy endpoint is not wrapped.
 
-## 6c. Service: Partner API (`partner.py`)
+## Service: Partner API (`partner.py`)
 
 Constructor: `PartnerClient(api_key: str, base_url: str = "https://api.bunny.net/partner", *, client: httpx2.Client | None = None, max_retries: int = 0, backoff_base: float = 0.5)`
 
@@ -408,37 +396,7 @@ Responses are returned as the raw JSON Bunny sends. Request fields use the spec'
 - `iter_audit_log` follows `ContinuationToken` while `HasMoreData` is true and stops on an empty token or an empty `Logs`, so it cannot loop forever. `limit` is the page size.
 - `product_id`: 1 CDN, 2 Database, 3 DNS, 4 Magic Containers, 5 Optimizer, 6 Edge Scripting, 7 Shield, 8 Storage, 9 Stream.
 
-## 7. Service: Stream API (`stream.py`)
-
-**Status: planned, not yet implemented.**
-
-Constructor: `StreamClient(api_key: str, library_id: int, *, base_url: str = "https://video.bunnycdn.com", timeout: float = 30.0)`
-
-All paths are scoped to `/library/{library_id}/`.
-
-### Videos
-
-| Method | HTTP | Path |
-|--------|------|------|
-| `list_videos(page, items_per_page, search, collection, order_by)` | GET | `/library/{id}/videos` |
-| `iter_videos(items_per_page, search, collection, order_by)` | GET | auto-paginate |
-| `get_video(video_id)` | GET | `/library/{id}/videos/{video_id}` |
-| `create_video(title, **kwargs)` | POST | `/library/{id}/videos` |
-| `update_video(video_id, **kwargs)` | POST | `/library/{id}/videos/{video_id}` |
-| `delete_video(video_id)` | DELETE | `/library/{id}/videos/{video_id}` |
-| `upload_video(video_id, data)` | PUT | `/library/{id}/videos/{video_id}` |
-
-### Collections
-
-| Method | HTTP | Path |
-|--------|------|------|
-| `list_collections(page, items_per_page)` | GET | `/library/{id}/collections` |
-| `get_collection(collection_id)` | GET | `/library/{id}/collections/{cid}` |
-| `create_collection(**kwargs)` | POST | `/library/{id}/collections` |
-| `update_collection(collection_id, **kwargs)` | POST | `/library/{id}/collections/{cid}` |
-| `delete_collection(collection_id)` | DELETE | `/library/{id}/collections/{cid}` |
-
-## 8. Exception Hierarchy (`_exceptions.py`)
+## Exception Hierarchy (`_exceptions.py`)
 
 ```
 BunnySDKError
@@ -453,7 +411,7 @@ BunnySDKError
 
 All `BunnyAPIError` subclasses expose: `status_code`, `message`, `response` (the raw `httpx2.Response`).
 
-## 9. Pagination (`_pagination.py`)
+## Pagination (`_pagination.py`)
 
 Two patterns exposed on service methods:
 - `list_*()` — fetch a single page, return the paginated response dict
@@ -461,76 +419,15 @@ Two patterns exposed on service methods:
 
 Iterators accept a callback (the page-fetcher function), decoupling pagination logic from specific endpoints.
 
-## 10. Public API (`__init__.py`)
+## Out of Scope
 
-```python
-from bunny_cdn_sdk import CoreClient, StorageClient, ShieldClient, PartnerClient, LoggingClient
-from bunny_cdn_sdk import RetryTransport
-from bunny_cdn_sdk import BunnyAPIError, BunnyAuthenticationError, ...
-```
+- Response model objects (Pydantic, dataclasses, msgspec)
+- Rate limiting beyond what `RetryTransport` retries
+- Webhook signature verification, response caching, upload progress callbacks, content-type detection
+- Stream (videos, collections), Edge Scripting and Magic Containers APIs
+- One client holding all API keys
 
-## 11. Usage Examples
-
-```python
-# Core API — single requests
-from bunny_cdn_sdk import CoreClient
-
-with CoreClient(api_key="account-key") as client:
-    for zone in client.iter_pull_zones():
-        print(zone["Name"])
-
-# Core API — concurrent batch requests (thread pool)
-with CoreClient(api_key="account-key") as client:
-    zone_ids = [101, 102, 103, 104, 105]
-    zones = client.get_pull_zones(zone_ids)  # 5 requests sent concurrently
-
-# Core API — with retries
-core = CoreClient(api_key="account-key", max_retries=3)
-
-# Storage API
-from bunny_cdn_sdk import StorageClient
-
-storage = StorageClient(zone_name="my-zone", password="zone-password", region="ny")
-storage.upload("images/photo.jpg", data=open("photo.jpg", "rb"))
-files = storage.list("images/")
-
-# Advanced: custom RetryTransport
-import httpx2
-from bunny_cdn_sdk import RetryTransport, CoreClient
-
-inner = httpx2.HTTPTransport()
-transport = RetryTransport(inner, max_retries=3, backoff_base=0.5)
-client = httpx2.Client(transport=transport)
-core = CoreClient(api_key="account-key", client=client)
-```
-
-## 12. Out of Scope (v1)
-
-- Response model objects (Pydantic/dataclass/msgspec) — return plain dicts typed as generated `TypedDict`s
-- Rate limit handling / auto-retry on 429 beyond what RetryTransport provides
-- Webhook signature verification
-- Response caching
-- Edge Scripting API, Magic Containers API
-- File upload progress callbacks
-- Automatic content-type detection for uploads
-- A unified "Bunny" client holding all API keys
-- StreamClient (`stream.py`) — deferred to v1.1
-
-## 13. Implementation Order
-
-1. `_exceptions.py` — no deps, test immediately
-2. `_client.py` — `_BaseClient` with sync `httpx2.Client`, error mapping, context manager
-3. `models/` — generated spec TypedDicts; `_typecheck.py` — DEBUG-only response check
-4. `_pagination.py` — iterators
-5. `_retry.py` — `RetryTransport`
-6. `storage.py` — simplest surface (4 operations, no pagination), validates base client design
-7. `core.py` — largest surface, exercises pagination and batch concurrency
-8. `stream.py` — different base URL + auth + camelCase pagination [planned]
-9. `__init__.py` — wire up re-exports
-10. Tests throughout using `httpx2.MockTransport`
-11. `cli/` — `bunnycdn` cyclopts CLI over the SDK
-
-## 14. CLI (`cli/`)
+## CLI (`cli/`)
 
 `bunnycdn` is a cyclopts app over the SDK, installed with the optional `cli` extra. Conventions:
 
