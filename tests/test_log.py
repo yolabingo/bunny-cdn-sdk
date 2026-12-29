@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from unittest.mock import patch
 
 import httpx2
@@ -134,3 +135,16 @@ def test_redacts_secrets_in_percent_encoded_urls() -> None:
     assert redact(url) == url.replace("abc", "***")
     # an encoded & inside a plain secret value is part of the secret
     assert redact("https://x/?token=ab%26cd&a=1") == "https://x/?token=***&a=1"
+    # a parameter nested in another parameter's value
+    assert redact("https%3A%2F%2Fa%3Fnext%3D%2Fb%3Fapi_key%3DX") == (
+        "https%3A%2F%2Fa%3Fnext%3D%2Fb%3Fapi_key%3D***"
+    )
+
+
+@pytest.mark.parametrize("text", ["?" + "key" * 20_000, "%3F" + "key" * 20_000, "%3Fa" * 20_000])
+def test_redaction_is_linear_on_long_input(text: str) -> None:
+    from bunny_cdn_sdk._log import redact
+
+    start = time.perf_counter()
+    assert redact(text) == text
+    assert time.perf_counter() - start < 2  # quadratic matching takes far longer
