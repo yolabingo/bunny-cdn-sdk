@@ -1,4 +1,5 @@
-"""Every request the clients make must exist in Bunny's saved spec, with the response type we claim.
+"""Every request the clients make must exist in Bunny's saved spec, with the response type we claim
+and only request fields that the spec has.
 
 Catches endpoints that Bunny removes, renames or retypes when `poe api-specs` refreshes the specs.
 StorageClient is left out: it builds its URLs from file paths, not from literals.
@@ -35,8 +36,15 @@ def _path(node: ast.expr) -> str:
     return text.split("?")[0]
 
 
-def client_calls(source: str) -> list[tuple[str, str, str | None]]:
-    """(client method, "METHOD /path/{}", response type name) for each request in ``source``."""
+def _fields(call: ast.Call) -> set[str]:
+    """The field names of a request body written as a dict literal."""
+    body = next((k.value for k in call.keywords if k.arg == "json"), None)
+    keys = body.keys if isinstance(body, ast.Dict) else []
+    return {k.value for k in keys if isinstance(k, ast.Constant)}
+
+
+def client_calls(source: str) -> list[tuple[str, str, str | None, set[str]]]:
+    """(client method, "METHOD /path/{}", response type name, body fields) per request."""
     calls = []
     cls = next(n for n in ast.parse(source).body if isinstance(n, ast.ClassDef))
     for func in cls.body:
@@ -59,29 +67,34 @@ def client_calls(source: str) -> list[tuple[str, str, str | None]]:
             else:
                 continue
             url = urls[url.id] if isinstance(url, ast.Name) else url
-            calls.append((func.name, f"{method} {_path(url)}", expect and ast.unparse(expect)))
+            response = expect and ast.unparse(expect)
+            calls.append((func.name, f"{method} {_path(url)}", response, _fields(node)))
     return calls
 
 
-def problems(source: str, operations: dict, prefix: str = "") -> list[str]:
-    spec = {re.sub(r"\{[^}]*\}", "{}", op): types[1] for op, types in operations.items()}
+def problems(source: str, operations: dict, prefix: str = "", models: object = None) -> list[str]:
+    spec = {re.sub(r"\{[^}]*\}", "{}", op): types for op, types in operations.items()}
     out = []
-    for name, call, expect in client_calls(source):
+    for name, call, expect, fields in client_calls(source):
         op = call.replace(" ", f" {prefix}", 1)
         if op not in spec:
             out.append(f"{name}: {op} is not in the spec")
-        elif expect != spec[op] and not (expect is None and name in UNTYPED):
-            out.append(f"{name}: {op} expects {expect}, the spec says {spec[op]}")
+            continue
+        request, response = spec[op]
+        if expect != response and not (expect is None and name in UNTYPED):
+            out.append(f"{name}: {op} expects {expect}, the spec says {response}")
+        known = getattr(getattr(models, request or "", None), "__annotations__", fields)
+        out += [f"{name}: {op} has no field {f}" for f in sorted(fields - set(known))]
     return out
 
 
 @pytest.mark.parametrize("module", CLIENTS)
 def test_client_requests_match_the_spec(module: str) -> None:
     spec, prefix = CLIENTS[module]
-    operations = importlib.import_module(f"bunny_cdn_sdk.models.{spec}").OPERATIONS
+    models = importlib.import_module(f"bunny_cdn_sdk.models.{spec}")
     source = (SRC / f"{module}.py").read_text(encoding="utf-8")
     assert client_calls(source)
-    assert problems(source, operations, prefix) == []
+    assert problems(source, models.OPERATIONS, prefix, models) == []
 
 
 def test_problems_reports_missing_and_retyped_operations() -> None:
@@ -99,3 +112,16 @@ class C:
         "gone: POST /gone is not in the spec",
         "retyped: GET /b expects Old, the spec says New",
     ]
+
+
+def test_problems_reports_unknown_request_fields() -> None:
+    class Models:
+        class Body:
+            __annotations__ = {"Good": str}
+
+    source = """
+class C:
+    def add(self, x): return self._json("POST", f"{self.base_url}/a", json={"Good": x, "Bad": x})
+"""
+    operations = {"POST /a": ("Body", None)}
+    assert problems(source, operations, models=Models) == ["add: POST /a has no field Bad"]
