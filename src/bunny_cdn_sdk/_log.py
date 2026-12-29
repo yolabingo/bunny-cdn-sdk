@@ -28,9 +28,18 @@ _MAX_PARSE = 64 * 1024  # larger bodies (uploads, big lists) are summarised, not
 _SECRET_NAME = re.compile(
     r"key|password|secret|token|authorization|signature|credential|cookie", re.IGNORECASE
 )
-# A secret-named query parameter's value inside any string (e.g. a logged URL).
+# A secret-named query parameter's value inside any string (e.g. a logged URL). Possessive
+# repeats that stop at the first secret word keep matching linear on long input.
+_WORD = r"(?:key|password|secret|token|signature)"
 _SECRET_QUERY = re.compile(
-    r"([?&][^=&#\s]*(?:key|password|secret|token|signature)[^=&#\s]*=)[^&#\s]*", re.IGNORECASE
+    rf"([?&](?:(?!{_WORD})[^?=&#\s])*+{_WORD}[^?=&#\s]*+=)[^&#\s]*", re.IGNORECASE
+)
+# The same inside a percent-encoded URL, e.g. purge_url's ``?url=https%3A...%3Ftoken%3D...``.
+_END = "%3D|%26|%3F"
+_SECRET_ENCODED_QUERY = re.compile(
+    rf"(%(?:3F|26)(?:(?!{_WORD}|{_END})[^=&#\s])*+{_WORD}(?:(?!{_END})[^=&#\s])*+%3D)"
+    r"(?:(?!%26)[^&#\s])*",
+    re.IGNORECASE,
 )
 
 _stdlib_logger = logging.getLogger("bunny_cdn_sdk")
@@ -45,7 +54,8 @@ def redact(value: Any, name: str = "") -> Any:
     if isinstance(value, list | tuple):
         return [redact(v) for v in value]
     if isinstance(value, str):
-        return _SECRET_QUERY.sub(rf"\1{REDACTED}", value)
+        value = _SECRET_QUERY.sub(rf"\1{REDACTED}", value)
+        return _SECRET_ENCODED_QUERY.sub(rf"\1{REDACTED}", value)
     return value
 
 

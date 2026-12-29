@@ -30,7 +30,7 @@ https://github.com/yolabingo/bunny-cdn-sdk/blob/main/docs/LOGGING.md
    | `event` | Means | Look at |
    |---|---|---|
    | `request_failed` | Bunny answered with an HTTP error; `BunnyAPIError` (or a subclass) follows | `status`, `response_body` (Bunny's `Message`/`ErrorKey`), `request_body` (what was actually sent), `url` |
-   | `request_error` | No answer: connection error or timeout | `error` |
+   | `request_error` | No answer: connection error (refused, reset or dropped) or timeout | `error` |
    | `request_retry` | A retry is coming (only with `max_retries=` or a `RetryTransport`) | `attempt`, `delay`, `reason` |
    | `response_type_mismatch` | The call succeeded, but the data doesn't match the SDK's spec type | `mismatches`, such as `$.Items[0].Size: expected float, got str` |
    | `response_type_check_skipped` | The type check itself failed; the call is unaffected | `method`, `url`, plus the traceback |

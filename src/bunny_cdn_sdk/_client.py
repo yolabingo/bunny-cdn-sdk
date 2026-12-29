@@ -144,7 +144,7 @@ class _BaseClient:
             BunnyRateLimitError: On HTTP 429
             BunnyServerError: On HTTP 5xx
             BunnyAPIError: On other HTTP errors
-            BunnyConnectionError: On network connection errors
+            BunnyConnectionError: On network errors (refused, reset or dropped connections)
             BunnyTimeoutError: On request timeouts
         """
         # Inject headers — pop from kwargs to avoid duplicate keyword argument
@@ -161,7 +161,8 @@ class _BaseClient:
             status_code = exc.response.status_code
             message = _extract_error_message(exc.response, status_code)
             _raise_for_status_code(status_code, message, exc.response, exc)
-        except httpx2.ConnectError as exc:
+        # Not LocalProtocolError: its message can quote an invalid header value (the API key).
+        except (httpx2.NetworkError, httpx2.ProxyError, httpx2.RemoteProtocolError) as exc:
             log.debug("request_error", method=method, url=url, error=repr(exc))
             msg = f"Connection error: {exc}"
             raise BunnyConnectionError(msg) from exc

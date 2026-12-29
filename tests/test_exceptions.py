@@ -67,6 +67,23 @@ def test_connection_error() -> None:
     assert not isinstance(exc_info.value, BunnyAPIError)
 
 
+@pytest.mark.parametrize(
+    "exc",
+    [
+        httpx2.ReadError("reset"),
+        httpx2.WriteError("broken pipe"),
+        httpx2.ProxyError("bad gateway"),
+        httpx2.RemoteProtocolError("Server disconnected without sending a response."),
+    ],
+)
+def test_dropped_connection_maps_to_connection_error(exc: Exception) -> None:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise exc
+
+    with pytest.raises(BunnyConnectionError):
+        make_base_client(handler)._request("GET", _URL)
+
+
 def test_timeout_error() -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:
         raise httpx2.TimeoutException("Timed out")

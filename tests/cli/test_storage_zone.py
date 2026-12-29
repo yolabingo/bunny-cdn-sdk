@@ -143,8 +143,8 @@ def test_storage_zone_update_success_shows_diff(runner) -> None:
     before = {**STORAGE_ZONE, "Region": "DE"}
     after = {**STORAGE_ZONE, "Region": "UK"}
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
-        MockClient.return_value.get_storage_zone.return_value = before
-        MockClient.return_value.update_storage_zone.return_value = after
+        MockClient.return_value.get_storage_zone.side_effect = [before, after]
+        MockClient.return_value.update_storage_zone.return_value = {}  # 204
         result = runner.invoke(
             app, ["--api-key", "k", "storage-zone", "update", "2", "--set", "Region=UK"]
         )
@@ -156,8 +156,8 @@ def test_storage_zone_update_success_shows_diff(runner) -> None:
 def test_storage_zone_update_json(runner) -> None:
     after = {**STORAGE_ZONE, "Region": "UK"}
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
-        MockClient.return_value.get_storage_zone.return_value = STORAGE_ZONE
-        MockClient.return_value.update_storage_zone.return_value = after
+        MockClient.return_value.get_storage_zone.side_effect = [STORAGE_ZONE, after]
+        MockClient.return_value.update_storage_zone.return_value = {}  # 204
         result = runner.invoke(
             app,
             [

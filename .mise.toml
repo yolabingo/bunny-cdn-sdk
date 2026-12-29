@@ -3,7 +3,7 @@ python.uv_venv_auto = "create|source"
 
 [tools]
 # The prek arbitre hook runs this; CI installs it with jdx/mise-action.
-arbitre = "3.1.0"
+arbitre = "3.2.0"
 # prek is a uv dev dependency (`uv run prek`), so mise does not install it.
 uv = "0.14.0"
 # Writes CHANGELOG.md from the conventional commit titles (cliff.toml).

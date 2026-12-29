@@ -133,7 +133,8 @@ A composable `httpx2.BaseTransport` that wraps any inner transport and adds retr
 
 - **Retry triggers:** HTTP 429, `httpx2.ConnectError`, connect timeouts; HTTP 5xx and other `httpx2.TimeoutException`s only for GET/HEAD/OPTIONS/DELETE (POST/PUT may already have been applied — Bunny uses PUT to create DNS records)
 - **Backoff:** full-jitter exponential — `uniform(0, min(60, base * 2**attempt))`
-- **429 handling:** honours `Retry-After` header (integer seconds or HTTP-date format)
+- **429 handling:** honours `Retry-After` header (integer seconds or HTTP-date format), capped at 60 seconds
+- **Streamed bodies** (e.g. `upload()` from an open file) can't be sent twice, so they are retried only on connect errors
 - `max_retries=3` means up to 4 total attempts (initial + 3 retries)
 
 Used automatically when `max_retries > 0` is passed to a service client constructor. Can also be composed manually for advanced cases (custom connection pools, timeouts).
@@ -446,7 +447,7 @@ BunnySDKError
 │   ├── BunnyNotFoundError         (404)
 │   ├── BunnyRateLimitError        (429)
 │   └── BunnyServerError           (5xx)
-├── BunnyConnectionError       (network failure)
+├── BunnyConnectionError       (network failure: refused, reset or dropped connection)
 │   └── BunnyTimeoutError      (request timeout)
 ```
 

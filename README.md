@@ -352,7 +352,7 @@ Or via constructor shorthand:
 core = CoreClient(api_key="...", max_retries=5, backoff_base=0.5)
 ```
 
-Retries are off by default. When on, the SDK retries `429 Too Many Requests` (honouring `Retry-After`) and connection failures for any request, and `5xx` errors and timeouts only for GET, HEAD, OPTIONS and DELETE, which are safe to repeat. Uses exponential backoff with jitter.
+Retries are off by default. When on, the SDK retries `429 Too Many Requests` (honouring `Retry-After`, up to 60 seconds) and connection failures for any request, and `5xx` errors and timeouts only for GET, HEAD, OPTIONS and DELETE, which are safe to repeat. An upload from an open file is retried only if the connection failed, because its body can't be sent twice; pass `bytes` to retry it on 429 too. Uses exponential backoff with jitter.
 
 ## Exceptions
 

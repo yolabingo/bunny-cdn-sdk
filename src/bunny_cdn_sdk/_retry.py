@@ -47,10 +47,13 @@ class RetryTransport(httpx2.BaseTransport):
     using exponential backoff with full jitter.
 
     Retry triggers:
-    - HTTP 429 — respects ``Retry-After`` header when present
+    - HTTP 429 — respects ``Retry-After`` header when present (up to 60 seconds)
     - HTTP 5xx — only for GET/HEAD/OPTIONS/DELETE (others may have been applied)
     - ``httpx2.ConnectError`` — network connection failure
     - ``httpx2.TimeoutException`` — connect timeouts always; others only for the methods above
+
+    A streamed request body (e.g. an open file) can't be sent twice, so those requests are
+    retried only when the connection was never made.
 
     Usage::
 
@@ -108,7 +111,10 @@ class RetryTransport(httpx2.BaseTransport):
         # Initialize response before loop to satisfy ty's possibly-unresolved-reference rule.
         response: httpx2.Response = httpx2.Response(0)
 
-        safe = request.method in _SAFE_TO_REPEAT
+        # A streamed body (e.g. an open file) is used up by the first attempt; resending it
+        # would upload an empty file.
+        replayable = isinstance(request.stream, httpx2.ByteStream)
+        safe = replayable and request.method in _SAFE_TO_REPEAT
         reason = ""
         for attempt in range(self._max_retries + 1):
             if attempt > 0:
@@ -125,8 +131,13 @@ class RetryTransport(httpx2.BaseTransport):
                 time.sleep(delay)
             try:
                 response = self._inner.handle_request(request)
-                if self._should_retry_response(response, safe=safe) and attempt < self._max_retries:
+                if (
+                    replayable
+                    and attempt < self._max_retries
+                    and self._should_retry_response(response, safe=safe)
+                ):
                     reason = f"HTTP {response.status_code}"
+                    response.close()  # return the connection to the pool before the retry
                     continue
             except (httpx2.ConnectError, httpx2.ConnectTimeout) as exc:
                 # The request never reached the server, so resending is always safe.

@@ -13,6 +13,7 @@ from bunny_cdn_sdk import RetryTransport
 from bunny_cdn_sdk._client import _BaseClient
 from bunny_cdn_sdk._exceptions import (
     BunnyConnectionError,
+    BunnyRateLimitError,
     BunnyServerError,
     BunnyTimeoutError,
 )
@@ -94,6 +95,22 @@ def _client_with_retry(
 # ---------------------------------------------------------------------------
 # 5xx retry
 # ---------------------------------------------------------------------------
+
+
+def test_closes_each_response_it_retries() -> None:
+    """An unclosed response keeps its connection checked out of the pool."""
+    responses: list[httpx2.Response] = []
+
+    class Inner(httpx2.BaseTransport):
+        def handle_request(self, request: httpx2.Request) -> httpx2.Response:
+            status = 503 if len(responses) < 2 else 200
+            responses.append(httpx2.Response(status, stream=httpx2.ByteStream(b"{}")))
+            return responses[-1]
+
+    with patch("time.sleep"):
+        RetryTransport(Inner(), max_retries=3).handle_request(httpx2.Request("GET", _URL))
+
+    assert [r.is_closed for r in responses] == [True, True, False]
 
 
 def test_retries_on_503() -> None:
@@ -432,3 +449,25 @@ def test_retry_after_is_capped() -> None:
     transport = RetryTransport(httpx2.MockTransport(lambda r: httpx2.Response(200)))
     response = httpx2.Response(429, headers={"Retry-After": "3600"})
     assert transport._backoff_delay(0, response) == pytest.approx(60.0)
+
+
+def test_streamed_body_is_not_resent(tmp_path) -> None:
+    """The first attempt uses up an open file, so a retry would upload an empty one."""
+    bodies: list[bytes] = []
+
+    def upload(data) -> None:
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            bodies.append(request.read())
+            return httpx2.Response(429 if len(bodies) == 1 else 201, json={})
+
+        _client_with_retry(handler)._request("PUT", _URL, content=data)
+
+    path = tmp_path / "f"
+    path.write_bytes(b"payload")
+    with patch("time.sleep"):
+        with path.open("rb") as fh, pytest.raises(BunnyRateLimitError):
+            upload(fh)
+        assert bodies == [b"payload"]
+        bodies.clear()
+        upload(b"payload")
+    assert bodies == [b"payload", b"payload"]

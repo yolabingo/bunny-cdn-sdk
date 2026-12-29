@@ -497,7 +497,7 @@ class CoreClient(_BaseClient):
             **kwargs: Properties to update.
 
         Returns:
-            Updated storage zone dict.
+            Response dict (empty: the API answers 204).
         """
         return self._json("POST", f"{self.base_url}/storagezone/{id}", json=kwargs)
 
@@ -676,7 +676,7 @@ class CoreClient(_BaseClient):
             **kwargs: Properties to update.
 
         Returns:
-            Updated DNS record dict.
+            Response dict (empty: the API answers 204).
         """
         return self._json(
             "POST",

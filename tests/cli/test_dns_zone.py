@@ -352,8 +352,11 @@ def test_dns_zone_record_update_success(runner) -> None:
     zone_with_record = {**DNS_ZONE, "Records": [DNS_RECORD]}
     updated_record = {**DNS_RECORD, "Value": "5.6.7.8"}
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
-        MockClient.return_value.get_dns_zone.return_value = zone_with_record
-        MockClient.return_value.update_dns_record.return_value = updated_record
+        MockClient.return_value.get_dns_zone.side_effect = [
+            zone_with_record,
+            {**DNS_ZONE, "Records": [updated_record]},
+        ]
+        MockClient.return_value.update_dns_record.return_value = {}  # 204
         result = runner.invoke(
             app,
             [
@@ -369,6 +372,7 @@ def test_dns_zone_record_update_success(runner) -> None:
             ],
         )
     assert result.exit_code == 0
+    assert "5.6.7.8" in result.output
     MockClient.return_value.update_dns_record.assert_called_once_with(10, 99, Value="5.6.7.8")
 
 
@@ -376,8 +380,11 @@ def test_dns_zone_record_update_json(runner) -> None:
     zone_with_record = {**DNS_ZONE, "Records": [DNS_RECORD]}
     updated_record = {**DNS_RECORD, "Value": "5.6.7.8"}
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
-        MockClient.return_value.get_dns_zone.return_value = zone_with_record
-        MockClient.return_value.update_dns_record.return_value = updated_record
+        MockClient.return_value.get_dns_zone.side_effect = [
+            zone_with_record,
+            {**DNS_ZONE, "Records": [updated_record]},
+        ]
+        MockClient.return_value.update_dns_record.return_value = {}  # 204
         result = runner.invoke(
             app,
             [

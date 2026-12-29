@@ -44,6 +44,12 @@ def test_diff_reports_operations_fields_and_schemas() -> None:
     ]
 
 
+def test_diff_reports_changes_outside_operations_and_properties() -> None:
+    old = {"info": {"description": "v1"}, "components": {"schemas": {"Kind": {"enum": [1]}}}}
+    new = {"info": {"description": "v2"}, "components": {"schemas": {"Kind": {"enum": [1, 2]}}}}
+    assert sd.diff(old, new) == ["~ info changed", "~ schema Kind: enum changed"]
+
+
 @pytest.fixture
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     def git(*args: str) -> None:
