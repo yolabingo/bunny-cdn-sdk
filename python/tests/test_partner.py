@@ -18,9 +18,7 @@ BASE = "https://api.bunny.net/partner"
 
 
 def make_partner_client(handler: Callable[[httpx2.Request], httpx2.Response]) -> PartnerClient:
-    return PartnerClient(
-        "test_api_key", client=httpx2.Client(transport=httpx2.MockTransport(handler))
-    )
+    return PartnerClient("test_api_key", client=httpx2.Client(transport=httpx2.MockTransport(handler)))
 
 
 def _capture(call: Callable[[PartnerClient], Any]) -> httpx2.Request:
@@ -108,9 +106,7 @@ ENDPOINTS: dict[str, tuple[Callable[[PartnerClient], Any], str, str, dict, Any]]
 }
 
 
-@pytest.mark.parametrize(
-    ("call", "method", "path", "query", "body"), ENDPOINTS.values(), ids=ENDPOINTS.keys()
-)
+@pytest.mark.parametrize(("call", "method", "path", "query", "body"), ENDPOINTS.values(), ids=ENDPOINTS.keys())
 def test_endpoint_request(call, method: str, path: str, query: dict, body: Any) -> None:
     """Each method sends the exact HTTP method, URL, query and JSON body Bunny expects."""
     request = _capture(call)
@@ -233,9 +229,7 @@ def test_iter_audit_log_stops_on_empty_logs() -> None:
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         calls.append(request)
-        return httpx2.Response(
-            200, json={"Logs": [], "HasMoreData": True, "ContinuationToken": "again"}
-        )
+        return httpx2.Response(200, json={"Logs": [], "HasMoreData": True, "ContinuationToken": "again"})
 
     assert list(make_partner_client(handler).iter_audit_log("u1", "2026-01-31")) == []
     assert len(calls) == 1

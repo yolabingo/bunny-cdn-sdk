@@ -25,15 +25,11 @@ _MAX_BODY = 2000
 _MAX_PARSE = 64 * 1024  # larger bodies (uploads, big lists) are summarised, not logged
 # Key names whose values are secrets: AccessKey header, Password/ReadOnlyPassword,
 # ZoneSecurityKey, API keys, tokens, cookies.
-_SECRET_NAME = re.compile(
-    r"key|password|secret|token|authorization|signature|credential|cookie", re.IGNORECASE
-)
+_SECRET_NAME = re.compile(r"key|password|secret|token|authorization|signature|credential|cookie", re.IGNORECASE)
 # A secret-named query parameter's value inside any string (e.g. a logged URL). Possessive
 # repeats that stop at the first secret word keep matching linear on long input.
 _WORD = r"(?:key|password|secret|token|signature)"
-_SECRET_QUERY = re.compile(
-    rf"([?&](?:(?!{_WORD})[^?=&#\s])*+{_WORD}[^?=&#\s]*+=)[^&#\s]*", re.IGNORECASE
-)
+_SECRET_QUERY = re.compile(rf"([?&](?:(?!{_WORD})[^?=&#\s])*+{_WORD}[^?=&#\s]*+=)[^&#\s]*", re.IGNORECASE)
 # The same inside a percent-encoded URL, e.g. purge_url's ``?url=https%3A...%3Ftoken%3D...``.
 _END = "%3D|%26|%3F"
 _SECRET_ENCODED_QUERY = re.compile(
@@ -59,18 +55,14 @@ def redact(value: Any, name: str = "") -> Any:
     return value
 
 
-def _redact_processor(
-    _logger: Any, _method: str, event_dict: MutableMapping[str, Any]
-) -> MutableMapping[str, Any]:
+def _redact_processor(_logger: Any, _method: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
     return {k: v if k == "event" else redact(v, k) for k, v in event_dict.items()}
 
 
 _key_value = structlog.processors.KeyValueRenderer(key_order=["event"])
 
 
-def _render(
-    logger: Any, method: str, event_dict: MutableMapping[str, Any]
-) -> tuple[tuple[str], dict[str, Any]]:
+def _render(logger: Any, method: str, event_dict: MutableMapping[str, Any]) -> tuple[tuple[str], dict[str, Any]]:
     """Message as readable ``key=value`` text; the (redacted) fields also ride on the
     record as ``record.bunny_event`` for JSON or structlog formatters."""
     fields = dict(event_dict)
@@ -111,9 +103,7 @@ def _body(content: bytes) -> Any:
     return text if len(text) <= _MAX_BODY else f"{text[:_MAX_BODY]}... ({len(text)} chars)"
 
 
-def http_context(
-    request: httpx2.Request, response: httpx2.Response | None = None
-) -> dict[str, Any]:
+def http_context(request: httpx2.Request, response: httpx2.Response | None = None) -> dict[str, Any]:
     """Event fields for a request and optional response; the logger's processor redacts."""
     ctx: dict[str, Any] = {
         "method": request.method,

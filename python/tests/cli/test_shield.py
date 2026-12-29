@@ -110,9 +110,7 @@ def test_set_values_json_parsed(runner) -> None:
     with patch("bunny_cdn_sdk.shield.ShieldClient", autospec=True) as M:
         c = M.return_value
         c.create_custom_waf_rule.return_value = {"data": ROW}
-        result = _invoke(
-            runner, 'waf custom-rule create 1 --set ruleName=x --set ruleConfiguration={"a":1}'
-        )
+        result = _invoke(runner, 'waf custom-rule create 1 --set ruleName=x --set ruleConfiguration={"a":1}')
     assert result.exit_code == 0
     assert c.create_custom_waf_rule.call_args.kwargs == {
         "ruleName": "x",
@@ -166,9 +164,7 @@ def test_delete_error(runner, args, method, pos) -> None:
         assert _invoke(runner, args + " -y").exit_code == 1
 
 
-@pytest.mark.parametrize(
-    "args", ["zone update 1", "waf custom-rule create 1", "bot-detection update 1"]
-)
+@pytest.mark.parametrize("args", ["zone update 1", "waf custom-rule create 1", "bot-detection update 1"])
 def test_set_required_where_body_needed(runner, args) -> None:
     with patch("bunny_cdn_sdk.shield.ShieldClient", autospec=True) as M:
         result = runner.invoke(app, ["--api-key", "k", "shield", *args.split()])

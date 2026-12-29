@@ -92,10 +92,7 @@ def scoped_api_key_name(name: str, *, append_hash: bool = True) -> str:
             would be over Bunny's 100-character limit (91 before the suffix).
     """
     if not _KEY_NAME.fullmatch(name):
-        msg = (
-            f"scoped API key name {name!r} must start with a-z or 0-9 "
-            "and contain only a-z, 0-9 and '-'"
-        )
+        msg = f"scoped API key name {name!r} must start with a-z or 0-9 and contain only a-z, 0-9 and '-'"
         raise ValueError(msg)
     limit = _NAME_MAX - _HASH_LEN if append_hash else _NAME_MAX
     if len(name) > limit:
@@ -154,9 +151,7 @@ class CoreClient(_BaseClient):
             zone as one flat list, so no paging is needed.
         """
         if search is None:
-            return self._json(
-                "GET", f"{self.base_url}/pullzone", expect=PullZonePublicIndexAllResponse
-            )
+            return self._json("GET", f"{self.base_url}/pullzone", expect=PullZonePublicIndexAllResponse)
 
         # With search, the live API answered with a paginated envelope (Items, HasMoreItems)
         # instead of the documented plain array; accept either.
@@ -201,9 +196,7 @@ class CoreClient(_BaseClient):
         Returns:
             Updated pull zone dict.
         """
-        return self._json(
-            "POST", f"{self.base_url}/pullzone/{id}", json=kwargs, expect=PullZoneModel
-        )
+        return self._json("POST", f"{self.base_url}/pullzone/{id}", json=kwargs, expect=PullZoneModel)
 
     def delete_pull_zone(self, id: int) -> dict:
         """Delete a pull zone.
@@ -359,9 +352,7 @@ class CoreClient(_BaseClient):
             expect=GetPullZoneTagsEndpointGetTagsResponse,
         )
 
-    def add_pull_zone_tags(
-        self, id: int, tags: list[PullZoneTagModel]
-    ) -> AddPullZoneTagsEndpointAddTagsResponse:
+    def add_pull_zone_tags(self, id: int, tags: list[PullZoneTagModel]) -> AddPullZoneTagsEndpointAddTagsResponse:
         """Add tags to a pull zone.
 
         Args:
@@ -378,9 +369,7 @@ class CoreClient(_BaseClient):
             expect=AddPullZoneTagsEndpointAddTagsResponse,
         )
 
-    def remove_pull_zone_tags(
-        self, id: int, keys: list[str]
-    ) -> RemovePullZoneTagsEndpointRemoveTagsResponse:
+    def remove_pull_zone_tags(self, id: int, keys: list[str]) -> RemovePullZoneTagsEndpointRemoveTagsResponse:
         """Remove tags from a pull zone by key.
 
         Args:
@@ -444,9 +433,7 @@ class CoreClient(_BaseClient):
             Individual pull zone tag dicts across all pages.
         """
         filters = {k: v for k, v in (("key", key), ("value", value)) if v is not None}
-        return self._iter_paged(
-            "/pullzone/tags", per_page, PaginationListModelOfPullZoneTagsModel, **filters
-        )
+        return self._iter_paged("/pullzone/tags", per_page, PaginationListModelOfPullZoneTagsModel, **filters)
 
     # ------------------------------------------------------------------
     # Storage Zones — CRUD + Iterator (CORE-05, CORE-06)
@@ -485,9 +472,7 @@ class CoreClient(_BaseClient):
         Returns:
             Created storage zone dict.
         """
-        return self._json(
-            "POST", f"{self.base_url}/storagezone", json=kwargs, expect=StorageZoneModel
-        )
+        return self._json("POST", f"{self.base_url}/storagezone", json=kwargs, expect=StorageZoneModel)
 
     def update_storage_zone(self, id: int, **kwargs: Unpack[StorageZoneSettingsModel]) -> dict:
         """Update an existing storage zone.
@@ -512,9 +497,7 @@ class CoreClient(_BaseClient):
         """
         return self._json("DELETE", f"{self.base_url}/storagezone/{id}")
 
-    def _iter_paged(
-        self, path: str, per_page: int, expect: Any = None, **params: Any
-    ) -> Iterator[Any]:
+    def _iter_paged(self, path: str, per_page: int, expect: Any = None, **params: Any) -> Iterator[Any]:
         def fetch_page(page: int) -> Mapping[str, Any]:
             query = {"page": page, "perPage": per_page, **params}
             return self._json("GET", f"{self.base_url}{path}", params=query, expect=expect)
@@ -661,13 +644,9 @@ class CoreClient(_BaseClient):
         Returns:
             Created DNS record dict.
         """
-        return self._json(
-            "PUT", f"{self.base_url}/dnszone/{zone_id}/records", json=kwargs, expect=DnsRecordModel
-        )
+        return self._json("PUT", f"{self.base_url}/dnszone/{zone_id}/records", json=kwargs, expect=DnsRecordModel)
 
-    def update_dns_record(
-        self, zone_id: int, record_id: int, **kwargs: Unpack[UpdateDnsRecordModel]
-    ) -> dict:
+    def update_dns_record(self, zone_id: int, record_id: int, **kwargs: Unpack[UpdateDnsRecordModel]) -> dict:
         """Update a DNS record within a zone.
 
         Args:
@@ -700,9 +679,7 @@ class CoreClient(_BaseClient):
     # Video Libraries — CRUD (CORE-10)
     # ------------------------------------------------------------------
 
-    def list_video_libraries(
-        self, page: int = 1, per_page: int = 1000
-    ) -> PaginationListModelOfVideoLibraryModel:
+    def list_video_libraries(self, page: int = 1, per_page: int = 1000) -> PaginationListModelOfVideoLibraryModel:
         """List video libraries (single page).
 
         Args:
@@ -740,13 +717,9 @@ class CoreClient(_BaseClient):
         Returns:
             Created video library dict.
         """
-        return self._json(
-            "POST", f"{self.base_url}/videolibrary", json=kwargs, expect=VideoLibraryModel
-        )
+        return self._json("POST", f"{self.base_url}/videolibrary", json=kwargs, expect=VideoLibraryModel)
 
-    def update_video_library(
-        self, id: int, **kwargs: Unpack[VideoLibraryUpdateModel]
-    ) -> VideoLibraryModel:
+    def update_video_library(self, id: int, **kwargs: Unpack[VideoLibraryUpdateModel]) -> VideoLibraryModel:
         """Update a video library.
 
         Args:
@@ -756,9 +729,7 @@ class CoreClient(_BaseClient):
         Returns:
             Updated video library dict.
         """
-        return self._json(
-            "POST", f"{self.base_url}/videolibrary/{id}", json=kwargs, expect=VideoLibraryModel
-        )
+        return self._json("POST", f"{self.base_url}/videolibrary/{id}", json=kwargs, expect=VideoLibraryModel)
 
     def delete_video_library(self, id: int) -> dict:
         """Delete a video library.
@@ -813,9 +784,7 @@ class CoreClient(_BaseClient):
         Returns:
             Statistics dict.
         """
-        return self._json(
-            "GET", f"{self.base_url}/statistics", params=kwargs, expect=StatisticsModel
-        )
+        return self._json("GET", f"{self.base_url}/statistics", params=kwargs, expect=StatisticsModel)
 
     def list_countries(self) -> CountriesPublicGetCountryListResponse:
         """List available countries.
@@ -823,9 +792,7 @@ class CoreClient(_BaseClient):
         Returns:
             List of country dicts with Name, IsoCode, IsEU, TaxRate, TaxPrefix fields.
         """
-        return self._json(
-            "GET", f"{self.base_url}/country", expect=CountriesPublicGetCountryListResponse
-        )
+        return self._json("GET", f"{self.base_url}/country", expect=CountriesPublicGetCountryListResponse)
 
     def list_regions(self) -> RegionPublicIndexResponse:
         """List available CDN regions.
@@ -859,9 +826,7 @@ class CoreClient(_BaseClient):
         Returns:
             Response dict.
         """
-        return self._json(
-            "POST", f"{self.base_url}/pullzone/{pull_zone_id}/edgerules/addOrUpdate", json=kwargs
-        )
+        return self._json("POST", f"{self.base_url}/pullzone/{pull_zone_id}/edgerules/addOrUpdate", json=kwargs)
 
     def delete_edge_rule(self, pull_zone_id: int, edge_rule_id: str) -> dict:
         """Delete an edge rule.
@@ -873,9 +838,7 @@ class CoreClient(_BaseClient):
         Returns:
             Response dict.
         """
-        return self._json(
-            "DELETE", f"{self.base_url}/pullzone/{pull_zone_id}/edgerules/{edge_rule_id}"
-        )
+        return self._json("DELETE", f"{self.base_url}/pullzone/{pull_zone_id}/edgerules/{edge_rule_id}")
 
     def set_edge_rule_enabled(self, pull_zone_id: int, edge_rule_id: str, enabled: bool) -> dict:  # noqa: FBT001
         """Enable or disable an edge rule.
@@ -926,13 +889,9 @@ class CoreClient(_BaseClient):
         Returns:
             Response dict.
         """
-        return self._json(
-            "GET", f"{self.base_url}/loadbalancer/{id}", expect=LoadBalancerProfileModel
-        )
+        return self._json("GET", f"{self.base_url}/loadbalancer/{id}", expect=LoadBalancerProfileModel)
 
-    def create_load_balancer(
-        self, **kwargs: Unpack[LoadBalancerSettingsModel]
-    ) -> LoadBalancerProfileModel:
+    def create_load_balancer(self, **kwargs: Unpack[LoadBalancerSettingsModel]) -> LoadBalancerProfileModel:
         """Create a load balancer.
 
         Args:
@@ -941,13 +900,9 @@ class CoreClient(_BaseClient):
         Returns:
             Response dict.
         """
-        return self._json(
-            "POST", f"{self.base_url}/loadbalancer", json=kwargs, expect=LoadBalancerProfileModel
-        )
+        return self._json("POST", f"{self.base_url}/loadbalancer", json=kwargs, expect=LoadBalancerProfileModel)
 
-    def update_load_balancer(
-        self, id: int, **kwargs: Unpack[LoadBalancerSettingsModel]
-    ) -> LoadBalancerProfileModel:
+    def update_load_balancer(self, id: int, **kwargs: Unpack[LoadBalancerSettingsModel]) -> LoadBalancerProfileModel:
         """Update a load balancer.
 
         Args:
@@ -975,9 +930,7 @@ class CoreClient(_BaseClient):
         """
         return self._json("DELETE", f"{self.base_url}/loadbalancer/{id}")
 
-    def add_origin_group(
-        self, lb_id: int, **kwargs: Unpack[OriginGroupCreateModel]
-    ) -> LoadBalancerOriginGroupModel:
+    def add_origin_group(self, lb_id: int, **kwargs: Unpack[OriginGroupCreateModel]) -> LoadBalancerOriginGroupModel:
         """Add an origin group to a load balancer.
 
         Args:
@@ -1162,9 +1115,7 @@ class CoreClient(_BaseClient):
     # Scoped API Keys
     # ------------------------------------------------------------------
 
-    def list_scoped_api_keys(
-        self, page: int = 1, per_page: int = 1000
-    ) -> PaginationListModelOfGetScopedApiKeyResponse:
+    def list_scoped_api_keys(self, page: int = 1, per_page: int = 1000) -> PaginationListModelOfGetScopedApiKeyResponse:
         """List scoped API keys (single page).
 
         Args:
@@ -1190,9 +1141,7 @@ class CoreClient(_BaseClient):
         Yields:
             Individual scoped API key dicts across all pages.
         """
-        return self._iter_paged(
-            "/apikey/scoped", per_page, PaginationListModelOfGetScopedApiKeyResponse
-        )
+        return self._iter_paged("/apikey/scoped", per_page, PaginationListModelOfGetScopedApiKeyResponse)
 
     def get_scoped_api_key_permissions(
         self,
@@ -1217,9 +1166,7 @@ class CoreClient(_BaseClient):
         Returns:
             Scoped API key dict (without the secret).
         """
-        return self._json(
-            "GET", f"{self.base_url}/apikey/scoped/{id}", expect=GetScopedApiKeyResponse
-        )
+        return self._json("GET", f"{self.base_url}/apikey/scoped/{id}", expect=GetScopedApiKeyResponse)
 
     def create_scoped_api_key(
         self, *, append_name_hash: bool = True, **kwargs: Unpack[CreateScopedApiKeyRequest]

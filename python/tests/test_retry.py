@@ -221,9 +221,7 @@ def test_retries_on_429_without_retry_after_uses_backoff() -> None:
 
 def test_retries_on_connect_error() -> None:
     """RetryTransport retries on httpx2.ConnectError and returns 200 on success."""
-    handler, calls = _make_network_error_handler(
-        httpx2.ConnectError("Connection refused"), fail_count=2
-    )
+    handler, calls = _make_network_error_handler(httpx2.ConnectError("Connection refused"), fail_count=2)
     client = _client_with_retry(handler, max_retries=3)
 
     with patch("time.sleep") as mock_sleep:

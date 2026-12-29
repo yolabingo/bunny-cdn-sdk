@@ -424,9 +424,7 @@ ENDPOINTS: dict[str, tuple[Callable[[CoreClient], Any], str, str, dict, Any]] = 
 }
 
 
-@pytest.mark.parametrize(
-    ("call", "method", "path", "query", "body"), ENDPOINTS.values(), ids=ENDPOINTS.keys()
-)
+@pytest.mark.parametrize(("call", "method", "path", "query", "body"), ENDPOINTS.values(), ids=ENDPOINTS.keys())
 def test_endpoint_request(call, method: str, path: str, query: dict, body: Any) -> None:
     """Each method sends the exact HTTP method, URL, query and JSON body Bunny expects."""
     request = _capture(call)
@@ -582,9 +580,7 @@ def test_scoped_api_key_name_rejected(name: str) -> None:
 
 def test_scoped_api_key_name_allows_digits_and_dashes() -> None:
     assert scoped_api_key_name("0ci-key-2", append_hash=False) == "0ci-key-2"
-    assert (
-        len({scoped_api_key_name("ci") for _ in range(50)}) == 50
-    )  # random, not a hash of the name
+    assert len({scoped_api_key_name("ci") for _ in range(50)}) == 50  # random, not a hash of the name
 
 
 @pytest.mark.parametrize(("append", "limit"), [(True, 91), (False, 100)])

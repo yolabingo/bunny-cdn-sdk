@@ -74,9 +74,7 @@ def test_core_client_no_retry_transport_when_max_retries_zero() -> None:
 def test_core_client_max_retries_wires_retry_transport() -> None:
     """CoreClient(api_key, max_retries=N) auto-creates a RetryTransport-backed Client."""
     client = CoreClient("test_api_key", max_retries=3)
-    assert isinstance(client._client._transport, RetryTransport), (
-        "Expected RetryTransport to be auto-wired"
-    )
+    assert isinstance(client._client._transport, RetryTransport), "Expected RetryTransport to be auto-wired"
 
 
 def test_core_client_constructor_max_retries_2_produces_3_calls() -> None:
@@ -114,9 +112,7 @@ def test_core_client_max_retries_1_succeeds_on_second_call() -> None:
 def test_storage_client_max_retries_wires_retry_transport() -> None:
     """StorageClient(zone, pwd, max_retries=N) auto-creates a RetryTransport-backed Client."""
     client = StorageClient("my-zone", "test_password", max_retries=2)
-    assert isinstance(client._client._transport, RetryTransport), (
-        "Expected RetryTransport to be auto-wired"
-    )
+    assert isinstance(client._client._transport, RetryTransport), "Expected RetryTransport to be auto-wired"
 
 
 def test_storage_client_max_retries_1_produces_2_calls() -> None:

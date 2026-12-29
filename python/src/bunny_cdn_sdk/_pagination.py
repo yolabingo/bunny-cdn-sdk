@@ -10,9 +10,7 @@ if TYPE_CHECKING:
 __all__ = ["pagination_iterator"]
 
 
-def pagination_iterator(
-    fetch_page: Callable[[int], Mapping[str, Any]], start_page: int = 1
-) -> Iterator[Any]:
+def pagination_iterator(fetch_page: Callable[[int], Mapping[str, Any]], start_page: int = 1) -> Iterator[Any]:
     """
     Generator that yields individual items from paginated API responses.
 

@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-_MSG = (
-    "The bunnycdn CLI requires optional dependencies.\n"
-    "Install them with:  pip install 'bunny-cdn-sdk[cli]'"
-)
+_MSG = "The bunnycdn CLI requires optional dependencies.\nInstall them with:  pip install 'bunny-cdn-sdk[cli]'"
 
 try:
     import cyclopts  # noqa: F401

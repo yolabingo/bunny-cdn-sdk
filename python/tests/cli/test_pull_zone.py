@@ -142,9 +142,7 @@ def test_pull_zone_purge_success(runner) -> None:
 def test_pull_zone_purge_tag(runner) -> None:
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
         MockClient.return_value.purge_pull_zone_cache.return_value = {}
-        result = runner.invoke(
-            app, ["--api-key", "k", "pull-zone", "purge", "1", "--tag", "a", "--tag", "b"]
-        )
+        result = runner.invoke(app, ["--api-key", "k", "pull-zone", "purge", "1", "--tag", "a", "--tag", "b"])
     assert result.exit_code == 0
     assert "tag 'a'" in result.output
     assert MockClient.return_value.purge_pull_zone_cache.call_args_list == [
@@ -155,9 +153,7 @@ def test_pull_zone_purge_tag(runner) -> None:
 
 def test_pull_zone_purge_error(runner) -> None:
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
-        MockClient.return_value.purge_pull_zone_cache.side_effect = _mock_exc(
-            BunnyNotFoundError, 404
-        )
+        MockClient.return_value.purge_pull_zone_cache.side_effect = _mock_exc(BunnyNotFoundError, 404)
         result = runner.invoke(app, ["--api-key", "k", "pull-zone", "purge", "999"])
     assert result.exit_code == 1
 
@@ -187,9 +183,7 @@ def test_pull_zone_update_success_shows_diff(runner) -> None:
         )
     assert result.exit_code == 0
     assert "OriginUrl" in result.output
-    MockClient.return_value.update_pull_zone.assert_called_once_with(
-        1, OriginUrl="https://new.example.com"
-    )
+    MockClient.return_value.update_pull_zone.assert_called_once_with(1, OriginUrl="https://new.example.com")
 
 
 def test_pull_zone_update_json(runner) -> None:
@@ -214,9 +208,7 @@ def test_pull_zone_update_json(runner) -> None:
     assert result.exit_code == 0
     parsed = json.loads(result.output)
     assert parsed["OriginUrl"] == "https://new.example.com"
-    MockClient.return_value.update_pull_zone.assert_called_once_with(
-        1, OriginUrl="https://new.example.com"
-    )
+    MockClient.return_value.update_pull_zone.assert_called_once_with(1, OriginUrl="https://new.example.com")
 
 
 def test_pull_zone_update_malformed_set(runner) -> None:
@@ -227,9 +219,7 @@ def test_pull_zone_update_malformed_set(runner) -> None:
 def test_pull_zone_update_error_on_get(runner) -> None:
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True) as MockClient:
         MockClient.return_value.get_pull_zone.side_effect = _mock_exc(BunnyNotFoundError, 404)
-        result = runner.invoke(
-            app, ["--api-key", "k", "pull-zone", "update", "1", "--set", "Name=x"]
-        )
+        result = runner.invoke(app, ["--api-key", "k", "pull-zone", "update", "1", "--set", "Name=x"])
     assert result.exit_code == 1
 
 
@@ -261,9 +251,7 @@ def test_edge_rule_list_json_empty(runner) -> None:
     def setup(c):
         c.get_pull_zone.return_value = PULL_ZONE
 
-    result, _ = _edge(
-        runner, "--output-format", "json", "pull-zone", "edge-rule", "list", "1", setup=setup
-    )
+    result, _ = _edge(runner, "--output-format", "json", "pull-zone", "edge-rule", "list", "1", setup=setup)
     assert result.exit_code == 0
     assert json.loads(result.output) == []
 

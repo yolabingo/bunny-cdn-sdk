@@ -58,15 +58,11 @@ def list_load_balancers(
 
 
 @load_balancer_app.command(name="get")
-def get_load_balancer(
-    id: Annotated[int, Parameter(help="Load balancer ID")], /, *, state: Injected
-) -> None:
+def get_load_balancer(id: Annotated[int, Parameter(help="Load balancer ID")], /, *, state: Injected) -> None:
     """Get a load balancer by ID."""
     with sdk_errors():
         client = api_client(state, core.CoreClient)
-        output_result(
-            client.get_load_balancer(id), columns=_LB_COLUMNS, json_mode=state.json_output
-        )
+        output_result(client.get_load_balancer(id), columns=_LB_COLUMNS, json_mode=state.json_output)
 
 
 @load_balancer_app.command(
@@ -202,9 +198,7 @@ def load_balancer_usage(
     year: Annotated[int | None, Parameter(help="Year, e.g. 2026 (default: this year, UTC)")] = None,
     month: Annotated[
         int | None,
-        Parameter(
-            help="Month 1-12 (default: this month, UTC)", validator=validators.Number(gte=1, lte=12)
-        ),
+        Parameter(help="Month 1-12 (default: this month, UTC)", validator=validators.Number(gte=1, lte=12)),
     ] = None,
     state: Injected,
 ) -> None:
@@ -231,9 +225,7 @@ def add_origin_group(
     """Add an origin group."""
     with sdk_errors():
         client = api_client(state, core.CoreClient)
-        output_result(
-            client.add_origin_group(lb_id, **parse_set_pairs(set_)), json_mode=state.json_output
-        )
+        output_result(client.add_origin_group(lb_id, **parse_set_pairs(set_)), json_mode=state.json_output)
 
 
 @origin_group_app.command(

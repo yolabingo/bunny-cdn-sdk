@@ -7,9 +7,7 @@ import tomllib
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
-_TASKS = set(
-    tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["poe"]["tasks"]
-)
+_TASKS = set(tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["poe"]["tasks"])
 _BUILD_MD = (_ROOT.parent / "docs/BUILD.md").read_text(encoding="utf-8")
 _DOCUMENTED = set(re.findall(r"uv run poe ([a-z][\w-]*)", _BUILD_MD))
 

@@ -117,9 +117,7 @@ def customer_list(*, state: Injected) -> None:
 
 
 @customer_app.command(name="get")
-def customer_get(
-    id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected
-) -> None:
+def customer_get(id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected) -> None:
     """Show a customer overview."""
     _run(state, lambda c: c.get_customer_overview(id), sort_keys=False)
 
@@ -139,19 +137,13 @@ def customer_create(
     *,
     first_name: Annotated[str | None, Parameter(help="Customer's first name")] = None,
     last_name: Annotated[str | None, Parameter(help="Customer's last name")] = None,
-    country: Annotated[
-        str | None, Parameter(help="Two-letter ISO country code, e.g. US, DE")
-    ] = None,
+    country: Annotated[str | None, Parameter(help="Two-letter ISO country code, e.g. US, DE")] = None,
     billing_email: Annotated[
         str | None, Parameter(help="Email for invoices, if different from the account email")
     ] = None,
     company_name: Annotated[str | None, Parameter(help="Company name, e.g. 'Example Inc'")] = None,
-    company_vat_number: Annotated[
-        str | None, Parameter(help="Company VAT number, e.g. DE123456789")
-    ] = None,
-    internal_notes: Annotated[
-        str | None, Parameter(help="Free-text note, visible to partners only")
-    ] = None,
+    company_vat_number: Annotated[str | None, Parameter(help="Company VAT number, e.g. DE123456789")] = None,
+    internal_notes: Annotated[str | None, Parameter(help="Free-text note, visible to partners only")] = None,
     state: Injected,
 ) -> None:
     """Create a customer account."""
@@ -168,17 +160,13 @@ def customer_create(
 
 
 @customer_app.command(name="invite")
-def customer_invite(
-    email: Annotated[str, Parameter(help="Email address to invite")], /, *, state: Injected
-) -> None:
+def customer_invite(email: Annotated[str, Parameter(help="Email address to invite")], /, *, state: Injected) -> None:
     """Invite a user to become a customer."""
     _run(state, lambda c: c.invite_customer(email))
 
 
 @customer_app.command(name="billing")
-def customer_billing(
-    id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected
-) -> None:
+def customer_billing(id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected) -> None:
     """List a customer's billing records."""
     client = api_client(state, partner.PartnerClient, partner=True)
     with sdk_errors():
@@ -199,9 +187,7 @@ def customer_billing(
 )
 def customer_invoice(
     id: Annotated[str, Parameter(help="Customer user ID")],
-    billing_record_id: Annotated[
-        int, Parameter(help="Billing record ID (the Id column of `customer billing`)")
-    ],
+    billing_record_id: Annotated[int, Parameter(help="Billing record ID (the Id column of `customer billing`)")],
     /,
     *,
     output: Annotated[
@@ -227,15 +213,11 @@ def customer_invoice(
                 Path(path).write_bytes(pdf)
             except OSError as exc:
                 raise ValueError(str(exc)) from exc
-        err_console.print(
-            f"Wrote invoice {billing_record_id} to {'stdout' if path == '-' else path}."
-        )
+        err_console.print(f"Wrote invoice {billing_record_id} to {'stdout' if path == '-' else path}.")
 
 
 @customer_app.command(name="pricing")
-def customer_pricing(
-    id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected
-) -> None:
+def customer_pricing(id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected) -> None:
     """Show a customer's pricing."""
     _run(state, lambda c: c.get_customer_pricing(id))
 
@@ -270,20 +252,14 @@ def customer_audit(
     ] = (),
     resource_id: Annotated[
         tuple[str, ...],
-        Parameter(
-            help="Only this resource ID, e.g. a pull zone ID (repeatable)", show_default=False
-        ),
+        Parameter(help="Only this resource ID, e.g. a pull zone ID (repeatable)", show_default=False),
     ] = (),
     actor_id: Annotated[
         tuple[str, ...],
         Parameter(help="Only actions by this user ID (repeatable)", show_default=False),
     ] = (),
-    order: Annotated[
-        _Order | None, Parameter(help="Sort by time; the API default applies if omitted")
-    ] = None,
-    limit: Annotated[
-        int | None, Parameter(help="Maximum entries per page (default: the API's page size)")
-    ] = None,
+    order: Annotated[_Order | None, Parameter(help="Sort by time; the API default applies if omitted")] = None,
+    limit: Annotated[int | None, Parameter(help="Maximum entries per page (default: the API's page size)")] = None,
     all_: Annotated[bool, Parameter(help="Follow continuation tokens through all pages")] = False,
     state: Injected,
 ) -> None:
@@ -317,9 +293,7 @@ def customer_audit(
 
 
 @product_app.command(name="list")
-def product_list(
-    id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected
-) -> None:
+def product_list(id: Annotated[str, Parameter(help="Customer user ID")], /, *, state: Injected) -> None:
     """List a customer's products and whether each is enabled."""
     _run(state, lambda c: c.list_customer_products(id), _PRODUCT_COLS)
 

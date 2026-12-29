@@ -129,7 +129,7 @@ class PartnerClient(_BaseClient):
         """
         return self._json("GET", f"{self.base_url}/overview", expect=PartnerCustomerOverviewModel)
 
-    def iter_audit_log(  # noqa: PLR0913
+    def iter_audit_log(
         self,
         customer_user_id: str,
         date: str,
@@ -169,7 +169,7 @@ class PartnerClient(_BaseClient):
             if not (logs and token and page.get("HasMoreData")):
                 return
 
-    def get_audit_log(  # noqa: PLR0913
+    def get_audit_log(
         self,
         customer_user_id: str,
         date: str,
@@ -236,9 +236,7 @@ class PartnerClient(_BaseClient):
         Returns:
             Response JSON.
         """
-        return self._json(
-            "GET", f"{self.base_url}/customer/{customer_user_id}/billing", expect=BillingModel
-        )
+        return self._json("GET", f"{self.base_url}/customer/{customer_user_id}/billing", expect=BillingModel)
 
     def download_invoice_pdf(self, customer_user_id: str, billing_record_id: int) -> bytes:
         """Download a customer's invoice as a PDF.
@@ -280,9 +278,7 @@ class PartnerClient(_BaseClient):
     # Customer products
     # ------------------------------------------------------------------
 
-    def list_customer_products(
-        self, customer_user_id: str
-    ) -> GetPartnerCustomerProductsEndpointGetProductsResponse:
+    def list_customer_products(self, customer_user_id: str) -> GetPartnerCustomerProductsEndpointGetProductsResponse:
         """List the products and whether each is enabled for a customer.
 
         Args:
@@ -297,9 +293,7 @@ class PartnerClient(_BaseClient):
             expect=GetPartnerCustomerProductsEndpointGetProductsResponse,
         )
 
-    def set_customer_product(
-        self, customer_user_id: str, product_id: int, *, enabled: bool | None = None
-    ) -> None:
+    def set_customer_product(self, customer_user_id: str, product_id: int, *, enabled: bool | None = None) -> None:
         """Enable or disable a product for a customer.
 
         Args:

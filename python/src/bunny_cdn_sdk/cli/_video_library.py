@@ -49,9 +49,7 @@ def get_lib(id: Annotated[int, Parameter(help="Video library ID")], /, *, state:
 )
 def create_lib(
     *,
-    name: Annotated[
-        str, Parameter(help="Name for the new video library (any text, e.g. my-videos)")
-    ],
+    name: Annotated[str, Parameter(help="Name for the new video library (any text, e.g. my-videos)")],
     state: Injected,
 ) -> None:
     """Create a new video library."""
@@ -62,9 +60,7 @@ def create_lib(
 
 
 @video_library_app.command(name="delete")
-def delete_lib(
-    id: Annotated[int, Parameter(help="Video library ID")], /, *, yes: Yes = False, state: Injected
-) -> None:
+def delete_lib(id: Annotated[int, Parameter(help="Video library ID")], /, *, yes: Yes = False, state: Injected) -> None:
     """Delete a video library (prompts for confirmation)."""
     client = api_client(state, core.CoreClient)
     with sdk_errors():
@@ -84,9 +80,7 @@ def delete_lib(
         "bunnycdn video-library update 12345 --set PlayerVersion=2",
     ),
 )
-def update_lib(
-    id: Annotated[int, Parameter(help="Video library ID")], /, *, set_: Set = (), state: Injected
-) -> None:
+def update_lib(id: Annotated[int, Parameter(help="Video library ID")], /, *, set_: Set = (), state: Injected) -> None:
     """Update video library fields using --set KEY=VALUE.
 
     Only the fields you pass change; the output lists what differed.

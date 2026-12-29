@@ -133,9 +133,7 @@ def _write_json_file(data: Any, *, sort_keys: bool) -> None:
     echo(target or tmp)
 
 
-def report_error(
-    code: str, message: str, *, status: int | None = None, retryable: bool = False
-) -> None:
+def report_error(code: str, message: str, *, status: int | None = None, retryable: bool = False) -> None:
     """Write an error to stderr: plain text in ``human`` format, else one JSON line.
 
     The JSON is ``{"error": {"code", "message", "status", "retryable"}}`` so scripts and
@@ -148,9 +146,7 @@ def report_error(
         echo(message, err=True)  # plain: messages hold user input and API text, never markup
 
 
-def fail(
-    code: str, message: str, *, status: int | None = None, retryable: bool = False
-) -> NoReturn:
+def fail(code: str, message: str, *, status: int | None = None, retryable: bool = False) -> NoReturn:
     """Report an error (see ``report_error``) and exit 1."""
     report_error(code, message, status=status, retryable=retryable)
     sys.exit(1)
@@ -199,12 +195,11 @@ def require_storage_auth(state: Any) -> None:
     if not state.zone_name or not state.storage_key:
         fail(
             "missing_storage_auth",
-            "Missing storage auth. Use --zone-name/--storage-key "
-            "or set BUNNY_STORAGE_ZONE/BUNNY_STORAGE_KEY.",
+            "Missing storage auth. Use --zone-name/--storage-key or set BUNNY_STORAGE_ZONE/BUNNY_STORAGE_KEY.",
         )
 
 
-def _classify(exc: Exception) -> tuple[str, str, bool]:  # noqa: PLR0911
+def _classify(exc: Exception) -> tuple[str, str, bool]:
     """Return ``(code, message, retryable)`` for an error raised inside a command."""
     status = getattr(exc, "status_code", None)
     message = getattr(exc, "message", None) or str(exc)
@@ -294,9 +289,7 @@ def output_result(
     col_names: list[str] = columns if columns is not None else list(rows[0].keys())
 
     col_specs: list[Column | str] = [
-        Column(header=f"{name} \u2193", header_style="yellow bold", no_wrap=True)
-        if name == highlight_col
-        else name
+        Column(header=f"{name} \u2193", header_style="yellow bold", no_wrap=True) if name == highlight_col else name
         for name in col_names
     ]
     table = Table(*col_specs)

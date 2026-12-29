@@ -17,9 +17,7 @@ BASE = "https://api.bunny.net/shield"
 
 
 def make_shield_client(handler: Callable[[httpx2.Request], httpx2.Response]) -> ShieldClient:
-    return ShieldClient(
-        "test_api_key", client=httpx2.Client(transport=httpx2.MockTransport(handler))
-    )
+    return ShieldClient("test_api_key", client=httpx2.Client(transport=httpx2.MockTransport(handler)))
 
 
 def _capture(call: Callable[[ShieldClient], Any]) -> httpx2.Request:
@@ -228,9 +226,7 @@ ENDPOINTS: dict[str, tuple[Callable[[ShieldClient], Any], str, str, dict, Any]] 
 }
 
 
-@pytest.mark.parametrize(
-    ("call", "method", "path", "query", "body"), ENDPOINTS.values(), ids=ENDPOINTS.keys()
-)
+@pytest.mark.parametrize(("call", "method", "path", "query", "body"), ENDPOINTS.values(), ids=ENDPOINTS.keys())
 def test_endpoint_request(call, method: str, path: str, query: dict, body: Any) -> None:
     """Each method sends the exact HTTP method, URL, query and JSON body Bunny expects."""
     request = _capture(call)
@@ -271,9 +267,7 @@ def test_iter_pages_walks_all_pages() -> None:
         assert request.url.path == "/shield/shield-zones"
         page = int(request.url.params["page"])
         seen.append((request.url.params["page"], request.url.params["perPage"]))
-        return httpx2.Response(
-            200, json={"data": [{"id": page}], "page": {"nextPage": page + 1 if page < 3 else None}}
-        )
+        return httpx2.Response(200, json={"data": [{"id": page}], "page": {"nextPage": page + 1 if page < 3 else None}})
 
     items = list(make_shield_client(handler).iter_shield_zones(per_page=1))
     assert items == [{"id": 1}, {"id": 2}, {"id": 3}]
@@ -281,9 +275,7 @@ def test_iter_pages_walks_all_pages() -> None:
 
 
 def test_iter_pages_single_page() -> None:
-    client = make_shield_client(
-        lambda r: httpx2.Response(200, json={"data": [{"id": 1}], "page": {"nextPage": None}})
-    )
+    client = make_shield_client(lambda r: httpx2.Response(200, json={"data": [{"id": 1}], "page": {"nextPage": None}}))
     assert list(client.iter_rate_limits(1)) == [{"id": 1}]
 
 

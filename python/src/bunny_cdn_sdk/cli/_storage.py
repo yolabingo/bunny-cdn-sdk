@@ -31,9 +31,7 @@ _COLUMNS = ["ObjectName", "Length", "IsDirectory", "LastChanged"]
 def list_files(
     path: Annotated[
         str,
-        Parameter(
-            help="Directory to list, relative to the zone root and ending with / (default: root)"
-        ),
+        Parameter(help="Directory to list, relative to the zone root and ending with / (default: root)"),
     ] = "/",
     /,
     *,
@@ -93,9 +91,7 @@ def upload_file(
     ),
 )
 def download_file(
-    remote_path: Annotated[
-        str, Parameter(help="File to download, relative to the zone root, e.g. images/logo.png")
-    ],
+    remote_path: Annotated[str, Parameter(help="File to download, relative to the zone root, e.g. images/logo.png")],
     local_path: Annotated[str, Parameter(help="Local file to write; overwritten if it exists")],
     /,
     *,

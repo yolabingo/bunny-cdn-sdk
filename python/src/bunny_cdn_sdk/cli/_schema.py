@@ -33,9 +33,7 @@ def _param(arg: Argument) -> dict[str, Any]:
     is_option = not arg.is_positional_only()
     default = arg.field_info.default
     return {
-        "name": next((n for n in arg.names if n.startswith("--")), arg.names[0])
-        if is_option
-        else arg.names[0].lower(),
+        "name": next((n for n in arg.names if n.startswith("--")), arg.names[0]) if is_option else arg.names[0].lower(),
         "kind": "option" if is_option else "argument",
         "type": {"bool": "boolean"}.get(type_name, type_name),
         "required": arg.required,
@@ -60,9 +58,7 @@ def _leaves(app: App, path: str) -> list[dict[str, Any]]:
         if sub.show and not name.startswith("-")  # skip the built-in --help/--version
     }
     if not subs:
-        return [
-            {"command": path, "help": (app.help or "").split("\n", 1)[0], "params": _params(app)}
-        ]
+        return [{"command": path, "help": (app.help or "").split("\n", 1)[0], "params": _params(app)}]
     return [leaf for name, sub in subs.items() for leaf in _leaves(sub, f"{path} {name}")]
 
 

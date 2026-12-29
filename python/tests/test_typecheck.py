@@ -67,9 +67,7 @@ def test_logs_only_at_debug(caplog: pytest.LogCaptureFixture) -> None:
     assert "event='response_type_mismatch' method='GET' url='/x' spec_type='Node'" in caplog.text
 
 
-def test_checker_bug_never_raises(
-    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_checker_bug_never_raises(caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(*_: object) -> list[str]:
         raise RuntimeError
 

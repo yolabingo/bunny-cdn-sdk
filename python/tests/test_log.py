@@ -136,9 +136,7 @@ def test_redacts_secrets_in_percent_encoded_urls() -> None:
     # an encoded & inside a plain secret value is part of the secret
     assert redact("https://x/?token=ab%26cd&a=1") == "https://x/?token=***&a=1"
     # a parameter nested in another parameter's value
-    assert redact("https%3A%2F%2Fa%3Fnext%3D%2Fb%3Fapi_key%3DX") == (
-        "https%3A%2F%2Fa%3Fnext%3D%2Fb%3Fapi_key%3D***"
-    )
+    assert redact("https%3A%2F%2Fa%3Fnext%3D%2Fb%3Fapi_key%3DX") == ("https%3A%2F%2Fa%3Fnext%3D%2Fb%3Fapi_key%3D***")
 
 
 @pytest.mark.parametrize("text", ["?" + "key" * 20_000, "%3F" + "key" * 20_000, "%3Fa" * 20_000])

@@ -16,9 +16,7 @@ _OVERVIEW = {"CustomerUserId": "u1", "Email": "a@b.c"}
 def _get(runner, *fmt: str, env: dict | None = None):
     with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:
         M.return_value.get_customer_overview.return_value = _OVERVIEW
-        return runner.invoke(
-            app, [*fmt, "--api-key", "k", "partner", "customer", "get", "secret-id"], env=env
-        )
+        return runner.invoke(app, [*fmt, "--api-key", "k", "partner", "customer", "get", "secret-id"], env=env)
 
 
 def test_json_file_writes_temp_file_and_prints_path(runner) -> None:
@@ -115,9 +113,7 @@ def test_jsonl_prints_one_object_per_line(runner) -> None:
     rows = [{"b": 1, "a": {"y": 2, "x": 3}}, {"a": 4}]
     with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:
         M.return_value.list_customers.return_value = rows
-        result = runner.invoke(
-            app, ["--output-format", "jsonl", "--api-key", "k", "partner", "customer", "list"]
-        )
+        result = runner.invoke(app, ["--output-format", "jsonl", "--api-key", "k", "partner", "customer", "list"])
     assert result.exit_code == 0, result.output
     assert [json.loads(line) for line in result.stdout.splitlines()] == rows
 

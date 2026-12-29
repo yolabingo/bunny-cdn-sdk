@@ -77,9 +77,7 @@ def test_missing_auth(runner, args, method, pos, ret) -> None:
 def test_partner_key_wins(runner) -> None:
     with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:
         M.return_value.get_contract.return_value = ROW
-        result = _invoke(
-            runner, "contract", global_args=("--api-key", "a", "--partner-api-key", "p")
-        )
+        result = _invoke(runner, "contract", global_args=("--api-key", "a", "--partner-api-key", "p"))
     assert result.exit_code == 0
     assert M.call_args.kwargs == {"api_key": "p"}
 
@@ -102,9 +100,7 @@ def test_partner_key_from_env(runner) -> None:
 def test_json(runner) -> None:
     with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:
         M.return_value.list_customers.return_value = [ROW]
-        result = runner.invoke(
-            app, ["--api-key", "k", "--output-format", "json", "partner", "customer", "list"]
-        )
+        result = runner.invoke(app, ["--api-key", "k", "--output-format", "json", "partner", "customer", "list"])
     assert result.exit_code == 0
     assert json.loads(result.output) == [ROW]
 

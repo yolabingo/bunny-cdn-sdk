@@ -163,7 +163,5 @@ def test_video_library_update_json(runner) -> None:
 
 
 def test_video_library_update_malformed_set(runner) -> None:
-    result = runner.invoke(
-        app, ["--api-key", "k", "video-library", "update", "5", "--set", "NOEQUALS"]
-    )
+    result = runner.invoke(app, ["--api-key", "k", "video-library", "update", "5", "--set", "NOEQUALS"])
     assert result.exit_code == 1

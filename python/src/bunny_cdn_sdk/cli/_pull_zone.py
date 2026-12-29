@@ -54,9 +54,7 @@ def create_zone(
     *,
     name: Annotated[
         str,
-        Parameter(
-            help="Pull zone name: lowercase letters, numbers and hyphens; becomes NAME.b-cdn.net"
-        ),
+        Parameter(help="Pull zone name: lowercase letters, numbers and hyphens; becomes NAME.b-cdn.net"),
     ],
     origin_url: Annotated[
         str,
@@ -72,9 +70,7 @@ def create_zone(
 
 
 @pull_zone_app.command(name="delete")
-def delete_zone(
-    id: Annotated[int, Parameter(help="Pull zone ID")], /, *, yes: Yes = False, state: Injected
-) -> None:
+def delete_zone(id: Annotated[int, Parameter(help="Pull zone ID")], /, *, yes: Yes = False, state: Injected) -> None:
     """Delete a pull zone (prompts for confirmation)."""
     client = api_client(state, core.CoreClient)
     with sdk_errors():
@@ -100,9 +96,7 @@ def purge_zone(
     *,
     tag: Annotated[
         tuple[str, ...],
-        Parameter(
-            help="Purge only files with this cache tag; repeat for several tags", show_default=False
-        ),
+        Parameter(help="Purge only files with this cache tag; repeat for several tags", show_default=False),
     ] = (),
     state: Injected,
 ) -> None:
@@ -131,9 +125,7 @@ def purge_zone(
         "bunnycdn pull-zone update 12345 --set CacheControlMaxAgeOverride=86400",
     ),
 )
-def update_zone(
-    id: Annotated[int, Parameter(help="Pull zone ID")], /, *, set_: Set = (), state: Injected
-) -> None:
+def update_zone(id: Annotated[int, Parameter(help="Pull zone ID")], /, *, set_: Set = (), state: Injected) -> None:
     """Update pull zone fields using --set KEY=VALUE.
 
     Only the fields you pass change; the output lists what differed.
@@ -172,9 +164,7 @@ _EDGE_COLUMNS = ["Guid", "Description", "ActionType", "Enabled"]
 
 
 @edge_rule_app.command(name="list")
-def list_edge_rules(
-    pull_zone_id: Annotated[int, Parameter(help="Pull zone ID")], /, *, state: Injected
-) -> None:
+def list_edge_rules(pull_zone_id: Annotated[int, Parameter(help="Pull zone ID")], /, *, state: Injected) -> None:
     """List edge rules of a pull zone."""
     client = api_client(state, core.CoreClient)
     with sdk_errors():

@@ -51,9 +51,7 @@ def create_zone(
     *,
     name: Annotated[
         str,
-        Parameter(
-            help="Storage zone name: lowercase letters, numbers and hyphens, globally unique"
-        ),
+        Parameter(help="Storage zone name: lowercase letters, numbers and hyphens, globally unique"),
     ],
     state: Injected,
 ) -> None:
@@ -65,9 +63,7 @@ def create_zone(
 
 
 @storage_zone_app.command(name="delete")
-def delete_zone(
-    id: Annotated[int, Parameter(help="Storage zone ID")], /, *, yes: Yes = False, state: Injected
-) -> None:
+def delete_zone(id: Annotated[int, Parameter(help="Storage zone ID")], /, *, yes: Yes = False, state: Injected) -> None:
     """Delete a storage zone (prompts for confirmation)."""
     client = api_client(state, core.CoreClient)
     with sdk_errors():
@@ -87,9 +83,7 @@ def delete_zone(
         "  --set Custom404FilePath=/404.html --set Rewrite404To200=false",
     ),
 )
-def update_zone(
-    id: Annotated[int, Parameter(help="Storage zone ID")], /, *, set_: Set = (), state: Injected
-) -> None:
+def update_zone(id: Annotated[int, Parameter(help="Storage zone ID")], /, *, set_: Set = (), state: Injected) -> None:
     """Update storage zone fields using --set KEY=VALUE.
 
     Only the fields you pass change; the output lists what differed.
