@@ -48,7 +48,7 @@ ci.yml  lint job (Python 3.12)        →  test-lint-check (ruff check, ruff for
                                       →  test-type       (ty)
                                       →  api-types-check (generated models are current)
 ci.yml  test job (Python 3.12–3.15)   →  test-pytest     (pytest, 80% coverage gate)
-ci.yml  golang job                    →  mise run check  (golangci-lint, generated models are current, go test -race)
+ci.yml  golang job                    →  mise run check  (golangci-lint, go.mod is tidy, generated models are current, go test -race -shuffle)
 ```
 
 `uv run poe test-ci` runs the same four tasks in one go locally.

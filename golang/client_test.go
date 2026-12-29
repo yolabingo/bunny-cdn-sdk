@@ -67,7 +67,7 @@ func TestRedirectsDoNotLeakTheKey(t *testing.T) {
 	redirect := func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, other.URL, http.StatusFound) }
 	for _, opts := range [][]Option{nil, {WithHTTPClient(&http.Client{})}, {WithMaxRetries(1)}} {
 		err := serve(t, redirect, opts...).Do(t.Context(), "GET", "/x", nil, nil, nil)
-		if apiErr, ok := errors.AsType[*APIError](err); !ok || apiErr.StatusCode != 302 || leaked {
+		if apiErr, ok := errors.AsType[*APIError](err); !ok || apiErr.StatusCode != http.StatusFound || leaked {
 			t.Errorf("err = %v, leaked = %v", err, leaked)
 		}
 	}

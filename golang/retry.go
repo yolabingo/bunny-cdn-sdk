@@ -107,7 +107,7 @@ func (t *RetryTransport) log(req *http.Request, attempt int, delay time.Duration
 	if t.Logger == nil {
 		return
 	}
-	reason := ""
+	var reason string
 	if err != nil {
 		reason = err.Error()
 	} else {
