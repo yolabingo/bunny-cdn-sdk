@@ -281,14 +281,14 @@ ENDPOINTS: dict[str, tuple[Callable[[CoreClient], Any], str, str, dict, Any]] = 
         "POST",
         "/pullzone/1/addBlockedIp",
         {},
-        {"IpAddress": "1.2.3.4"},
+        {"BlockedIp": "1.2.3.4"},
     ),
     "remove_blocked_ip": (
         lambda c: c.remove_blocked_ip(1, "1.2.3.4"),
         "POST",
         "/pullzone/1/removeBlockedIp",
         {},
-        {"IpAddress": "1.2.3.4"},
+        {"BlockedIp": "1.2.3.4"},
     ),
     # Storage zones
     "list_storage_zones": (

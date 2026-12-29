@@ -321,7 +321,7 @@ class CoreClient(_BaseClient):
         return self._json(
             "POST",
             f"{self.base_url}/pullzone/{id}/addBlockedIp",
-            json={"IpAddress": ip},
+            json={"BlockedIp": ip},
         )
 
     def remove_blocked_ip(self, id: int, ip: str) -> dict:
@@ -337,7 +337,7 @@ class CoreClient(_BaseClient):
         return self._json(
             "POST",
             f"{self.base_url}/pullzone/{id}/removeBlockedIp",
-            json={"IpAddress": ip},
+            json={"BlockedIp": ip},
         )
 
     # ------------------------------------------------------------------
