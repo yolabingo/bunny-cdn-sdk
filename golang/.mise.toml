@@ -26,16 +26,16 @@ diff -r models "$tmp"
 '''
 
 [tasks.fmt]
-description = "Format the code and apply the linters' fixes"
-run = "golangci-lint run --fix"
+description = "Format the code, tidy go.mod and apply the linters' fixes"
+run = ["go mod tidy", "golangci-lint run --fix"]
 
 [tasks.lint]
-description = "Lint and check formatting"
-run = "golangci-lint run"
+description = "Lint, and check formatting, go.mod and the linter config"
+run = ["golangci-lint config verify", "go mod tidy -diff", "golangci-lint run"]
 
 [tasks.test]
-description = "Run the tests with the race detector"
-run = "go test -race -cover ./..."
+description = "Run the tests in random order with the race detector"
+run = "go test -race -shuffle=on -cover ./..."
 
 [tasks.audit]
 description = "Check for known vulnerabilities, including the standard library's"

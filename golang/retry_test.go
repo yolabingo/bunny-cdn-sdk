@@ -89,7 +89,7 @@ func TestRetryDelays(t *testing.T) {
 			}
 			return answer(429, retryAfter[len(at)-1]), nil
 		})}
-		req, _ := http.NewRequestWithContext(t.Context(), "GET", "http://x", nil)
+		req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://x", nil)
 		resp, err := transport.RoundTrip(req)
 		if err != nil {
 			t.Fatal(err)
@@ -122,7 +122,7 @@ func TestRetryStopsWithTheContext(t *testing.T) {
 		transport := &RetryTransport{MaxRetries: 5, Base: roundTripFunc(func(*http.Request) (*http.Response, error) {
 			return answer(429, "30"), nil
 		})}
-		req, _ := http.NewRequestWithContext(ctx, "GET", "http://x", nil)
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://x", nil)
 		resp, err := transport.RoundTrip(req)
 		if resp != nil {
 			_ = resp.Body.Close()

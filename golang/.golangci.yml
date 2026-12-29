@@ -1,6 +1,61 @@
+# Linters that find bugs or outdated code. Left out on purpose: limits on line length and function
+# size, which Go has no convention for, and linters of pure style, which gofumpt settles.
 version: "2"
 linters:
   # The standard set (errcheck, govet, ineffassign, staticcheck, unused) plus these.
-  enable: [bodyclose, contextcheck, errorlint, gosec, misspell, noctx, revive, unconvert, unparam]
+  enable:
+    # Bugs
+    - bidichk
+    - bodyclose
+    - contextcheck
+    - durationcheck
+    - errorlint
+    - fatcontext
+    - gosec
+    - makezero
+    - nilerr
+    - nilnesserr
+    - noctx
+    - reassign
+    - recvcheck
+    - wastedassign
+    # Current Go
+    - exptostd
+    - modernize
+    - usestdlibvars
+    - usetesting
+    # Clarity
+    - errname
+    - gocritic
+    - misspell
+    - nolintlint
+    - predeclared
+    - revive
+    - sloglint
+    - thelper
+    - unconvert
+    - unparam
+    # The SDK uses only the standard library.
+    - depguard
+  settings:
+    depguard:
+      rules:
+        stdlib-only:
+          list-mode: strict
+          allow:
+            - $gostd
+            - github.com/yolabingo/bunny-cdn-sdk/golang
+    govet:
+      enable: [nilness, unusedwrite]
+    nolintlint:
+      require-explanation: true
+      require-specific: true
 formatters:
-  enable: [gofumpt]
+  enable: [gofumpt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [github.com/yolabingo/bunny-cdn-sdk]
+issues:
+  # Show every finding; the defaults hide repeats.
+  max-issues-per-linter: 0
+  max-same-issues: 0
