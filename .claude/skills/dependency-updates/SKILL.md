@@ -48,12 +48,12 @@ Use the poe tasks and the local tools. Do not search the web for a version that 
    uv run python .claude/skills/dependency-updates/scripts/spec_diff.py [REF] [spec ...]
    git diff src/bunny_cdn_sdk/models/
    ```
-   The script shows the operations that were added or removed. It also shows the operation fields that changed, with a count, and the schema properties that changed. REF is `HEAD` if you do not give it. After you commit the specs, use `origin/main` as REF.
+   The script shows the operations that were added or removed. It also shows the operation fields that changed, with a count, and the schema properties or other schema fields that changed (for example `enum`), and changes to top-level fields (`info`). REF is `HEAD` if you do not give it. After you commit the specs, use `origin/main` as REF.
 3. Sort the changes:
    - The SDK has clients for these specs only: `core`, `shield`, `logging`, `storage`, `partner`. For a change to a different spec, keep the new spec file and do nothing more. Do not add a new client unless the user asks.
    - A change to `description`, `security` or `summary` only needs no SDK change.
    - For a new field on a schema, the new TypedDicts already include the field. Find the CLI commands that use the model: `grep -rn <Model> src/bunny_cdn_sdk/cli`. If a command has a fixed list of options, ask the user if they want an option for the field.
-   - For a removed or renamed type, run `uv run poe test-type`. Correct each annotation that it shows.
+   - For a removed or renamed type, run `uv run poe test-type`. Correct each annotation that it shows. `tests/test_spec_conformance.py` finds requests that are no longer in the spec, or that have a different response type.
    - For a new operation in a spec that has a client, add a method. Use step 4.
 4. Add a method. The example is `resolve_dns_zone` for `GET /dnszone/resolve`.
    1. In `src/bunny_cdn_sdk/<client>.py`, put the method near the related methods. Use `self._json(METHOD, f"{self.base_url}/path", params=..., json=..., expect=<ResponseModel>)`.
@@ -86,3 +86,5 @@ Use the poe tasks and the local tools. Do not search the web for a version that 
 - 2026-12-21: When the hooks are current, `prek autoupdate` shows no output.
 - 2026-12-21: `mise upgrade --bump uv@prefix:0.13` writes `prefix:0.13` in the config, also with `MISE_PIN=1`. For this reason, `deps-bump` uses `mise use uv@$(mise latest uv@<minor>)`.
 - 2026-12-21: Most spec changes are to `security` (a new `bearer` scheme) and to descriptions. A change to an enum description (for example, `OriginType` gets `8 = Stream Library`) changes the spec but not the generated models.
+- 2026-12-29: Bunny puts a release number in the `info.description` of `magic-containers`. Thus `api-specs.yml` can fail when no endpoint changed.
+- 2026-12-29: Many `core` and `shield` operations have no SDK method. This is intentional (see the README). Add methods for new operations only.

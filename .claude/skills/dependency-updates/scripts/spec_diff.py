@@ -50,7 +50,11 @@ def schemas(spec: dict) -> dict[str, dict]:
 
 def diff(old: dict, new: dict) -> list[str]:
     """One line per added or removed operation or schema, and per changed field or property."""
-    out = []
+    out = [
+        f"~ {k} changed"
+        for k in sorted(old.keys() | new.keys())
+        if k not in {"paths", "components", "definitions"} and old.get(k) != new.get(k)
+    ]
     o_ops, n_ops = ops(old), ops(new)
     out += [
         f"+ {k}  {n_ops[k].get('summary', '')}".rstrip()
@@ -74,6 +78,11 @@ def diff(old: dict, new: dict) -> list[str]:
         mod = sorted(k for k in np_.keys() & op_.keys() if np_[k] != op_[k])
         if add or rem or mod:
             out.append(f"~ schema {s}: +{add} -{rem} ~{mod}")
+        elif o_s[s] != n_s[s]:  # e.g. enum values, required, description
+            fields = sorted(
+                k for k in o_s[s].keys() | n_s[s].keys() if o_s[s].get(k) != n_s[s].get(k)
+            )
+            out.append(f"~ schema {s}: {', '.join(fields)} changed")
     return out
 
 
