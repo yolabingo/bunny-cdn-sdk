@@ -30,7 +30,7 @@ wheels = [
 
 [[package]]
 name = "bunny-cdn-sdk"
-version = "2.11.1"
+version = "2.11.2"
 source = { editable = "." }
 dependencies = [
     { name = "httpx2" },
