@@ -48,9 +48,7 @@ def test_list(runner) -> None:
 
 
 def test_get_json(runner) -> None:
-    result, c = _run(
-        runner, "--output-format", "json", "api-key", "get", "abc", get_scoped_api_key=KEY
-    )
+    result, c = _run(runner, "--output-format", "json", "api-key", "get", "abc", get_scoped_api_key=KEY)
     assert json.loads(result.output)["Id"] == "abc"
     c.get_scoped_api_key.assert_called_once_with("abc")
 
@@ -129,9 +127,7 @@ def test_create_appends_name_hash_by_default(runner) -> None:
 
 
 def test_create_global_allow(runner) -> None:
-    _, c = _run(
-        runner, "api-key", "create", "--name", "a", "--global-allow", create_scoped_api_key=NEW
-    )
+    _, c = _run(runner, "api-key", "create", "--name", "a", "--global-allow", create_scoped_api_key=NEW)
     (call,) = c.create_scoped_api_key.call_args_list
     assert call.kwargs["GlobalAllow"] is True
     assert call.kwargs["Name"].startswith("a-")
@@ -200,9 +196,7 @@ def test_copy_any_ip_sends_empty_list(runner) -> None:
         "--no-append-name-hash",
         copy_scoped_api_key=NEW,
     )
-    c.copy_scoped_api_key.assert_called_once_with(
-        "abc", Name="n", append_name_hash=False, ValidIps=[]
-    )
+    c.copy_scoped_api_key.assert_called_once_with("abc", Name="n", append_name_hash=False, ValidIps=[])
 
 
 def test_copy_any_ip_with_ip_is_usage_error(runner) -> None:
@@ -251,7 +245,5 @@ def test_human_output_shows_final_name(runner) -> None:
 
 
 def test_explicit_append_name_hash_flag(runner) -> None:
-    _, c = _run(
-        runner, "api-key", "create", "--name", "ci", "--append-name-hash", create_scoped_api_key=NEW
-    )
+    _, c = _run(runner, "api-key", "create", "--name", "ci", "--append-name-hash", create_scoped_api_key=NEW)
     assert re.fullmatch(r"ci-[a-z0-9]{8}", c.create_scoped_api_key.call_args.kwargs["Name"])

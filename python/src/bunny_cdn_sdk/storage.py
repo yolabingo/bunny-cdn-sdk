@@ -63,9 +63,7 @@ class StorageClient(_BaseClient):
         if region not in REGION_MAP:
             msg = f"Unknown region {region!r}. Valid regions: {', '.join(sorted(REGION_MAP))}"
             raise ValueError(msg)
-        super().__init__(
-            password, client=client, max_retries=max_retries, backoff_base=backoff_base
-        )
+        super().__init__(password, client=client, max_retries=max_retries, backoff_base=backoff_base)
         self.zone_name = zone_name
         self.region = region
         self.base_url: str = REGION_MAP[region]

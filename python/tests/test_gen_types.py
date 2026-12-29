@@ -91,9 +91,7 @@ def test_non_identifier_keys_use_functional_form():
 
 
 def test_name_collisions_are_unique():
-    text, _, _ = render(
-        {"Foo": {"properties": {}}, "Foo.": {"properties": {}}, "Any": {"properties": {}}}
-    )
+    text, _, _ = render({"Foo": {"properties": {}}, "Foo.": {"properties": {}}, "Any": {"properties": {}}})
     assert "class Foo(" in text
     assert "class Foo2(" in text
     assert "class Any2(" in text
@@ -123,24 +121,14 @@ def test_operations_selection():
             },
             "post": {
                 "operationId": "AddPet",
-                "requestBody": {
-                    "content": {
-                        "application/json": {"schema": {"properties": {"n": {"type": "string"}}}}
-                    }
-                },
+                "requestBody": {"content": {"application/json": {"schema": {"properties": {"n": {"type": "string"}}}}}},
                 "responses": {"201": {"content": j}},
             },
         },
         "/file": {
             "get": {
                 "responses": {
-                    "200": {
-                        "content": {
-                            "application/octet-stream": {
-                                "schema": {"type": "string", "format": "binary"}
-                            }
-                        }
-                    }
+                    "200": {"content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}
                 }
             },
             "delete": {"responses": {"204": {"description": "gone"}}},

@@ -196,7 +196,7 @@ release-tag.shell = """
 """
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -206,14 +206,22 @@ explicit-preview-rules = true
 extend-select = ["PLC1901", "RUF069", "RUF052", "RUF067", "PLW1514", "FURB103", "S404"]
 ignore = ["D", "COM812", "ISC001", "ANN401", "CPY001", "PLR0917"]
 
+# Above ruff's defaults (10, 5, 12, 6): API methods and CLI commands take many options.
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 10
+max-branches = 15
+max-returns = 10
+
 [tool.ruff.lint.per-file-ignores]
-"src/bunny_cdn_sdk/cli/**" = ["TRY003", "FBT001", "FBT002", "FBT003", "PLR0913", "PLC0415", "A002", "B008", "TC001"]
+"src/bunny_cdn_sdk/cli/**" = ["TRY003", "FBT001", "FBT002", "FBT003", "PLC0415", "A002", "B008", "TC001"]
 "src/bunny_cdn_sdk/{core,shield}.py" = ["A002"]  # id param matches Bunny API surface (API fidelity)
 "src/bunny_cdn_sdk/cli/__init__.py" = ["RUF067"]  # import guard with a friendly error must run at package import
-"src/bunny_cdn_sdk/storage.py" = ["PLR0913"]  # StorageClient.__init__ signature matches API surface
 # Standalone maintainer scripts: print output, fixed https URLs, best-effort fetch loop.
 "src/bunny_cdn_sdk/models/**" = ["E501", "N815", "N801", "A003", "PYI", "I001"]
-"tools/**" = ["INP001", "T201", "S310", "BLE001", "C901", "PLR2004", "TRY003", "EM102"]
+"tools/**" = ["INP001", "T201", "S310", "BLE001", "PLR2004", "TRY003", "EM102"]
 "tests/**" = [
     "ANN",       # type annotations not required in tests
     "ARG",       # unused arguments common in handler stubs

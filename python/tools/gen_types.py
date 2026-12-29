@@ -73,9 +73,7 @@ def enum_comment(s: dict) -> str:
 class Generator:
     def __init__(self, spec: dict) -> None:
         self.spec = spec
-        self.schemas: dict = (
-            spec.get("components", {}).get("schemas") or spec.get("definitions") or {}
-        )
+        self.schemas: dict = spec.get("components", {}).get("schemas") or spec.get("definitions") or {}
         self.used: set[str] = set(RESERVED)
         self.names: dict[str, str] = {}
         for key in sorted(self.schemas):
@@ -177,10 +175,7 @@ class Generator:
         for key, prop in sorted(self.merged_props(s).items()):
             expr = self.texpr(prop, name + pascal(key))
             fields.append((key, expr, enum_comment(prop) if isinstance(prop, dict) else ""))
-        functional = any(
-            not k.isidentifier() or keyword.iskeyword(k) or k in SHADOWING_KEYS
-            for k, _, _ in fields
-        )
+        functional = any(not k.isidentifier() or keyword.iskeyword(k) or k in SHADOWING_KEYS for k, _, _ in fields)
         doc = docstring(s.get("description"))
         if functional:
             body = ", ".join(f'"{k}": "{e}"' for k, e, _ in fields)
@@ -236,9 +231,7 @@ class Generator:
                 if not op:
                     continue
                 base = class_name(op.get("operationId") or f"{method} {path}")
-                body = self.pick_schema(
-                    self.resolve(op.get("requestBody") or {}).get("content", {})
-                )
+                body = self.pick_schema(self.resolve(op.get("requestBody") or {}).get("content", {}))
                 req = self.type_name(body, f"{base}Request") if body else None
                 resp = None
                 responses = op.get("responses", {})
@@ -253,9 +246,7 @@ class Generator:
     def render(self, mod: str) -> tuple[str, dict]:
         self.emit_schemas()
         ops = self.operations()
-        imports = [
-            n for n, used in (("Any", self.uses_any), ("TypedDict", self.uses_typeddict)) if used
-        ]
+        imports = [n for n, used in (("Any", self.uses_any), ("TypedDict", self.uses_typeddict)) if used]
         out = HEADER.format(mod=mod)
         if imports:
             out += f"from typing import {', '.join(imports)}\n\n\n"
@@ -293,9 +284,7 @@ def main(argv: list[str]) -> int:
         print(json.dumps(all_ops, indent=2))
         return 0
     if "--check" in argv:
-        stale = [
-            n for n, t in files.items() if not (OUT / n).exists() or (OUT / n).read_text() != t
-        ]
+        stale = [n for n, t in files.items() if not (OUT / n).exists() or (OUT / n).read_text() != t]
         for n in stale:
             print(f"out of date: {OUT / n}", file=sys.stderr)
         return 1 if stale else 0

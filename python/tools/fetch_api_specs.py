@@ -53,9 +53,7 @@ def discover_spec_urls(index: str) -> list[str]:
     """Return absolute spec URLs listed under the index's '## OpenAPI Specs' heading."""
     section = index.split("## OpenAPI Specs", 1)
     if len(section) != 2:
-        raise SystemExit(
-            f"'## OpenAPI Specs' section not found in {INDEX_URL}; index format changed?"
-        )
+        raise SystemExit(f"'## OpenAPI Specs' section not found in {INDEX_URL}; index format changed?")
     body = section[1].split("\n## ", 1)[0]
     return sorted({urljoin(INDEX_URL, u) for u in re.findall(r"\]\(([^)\s]+)\)", body)})
 
@@ -73,12 +71,8 @@ def canonical_hash(spec: object) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument(
-        "--check", action="store_true", help="write nothing; exit 1 if any spec changed"
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="write nothing; exit 1 if any spec changed")
     args = parser.parse_args()
 
     old = json.loads(MANIFEST.read_text())["specs"] if MANIFEST.exists() else {}

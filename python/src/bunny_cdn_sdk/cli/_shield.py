@@ -85,9 +85,7 @@ def _run(
         )
 
 
-def _delete(
-    state: Injected, what: str, yes: bool, call: Callable[[shield.ShieldClient], Any]
-) -> None:
+def _delete(state: Injected, what: str, yes: bool, call: Callable[[shield.ShieldClient], Any]) -> None:
     client = api_client(state, shield.ShieldClient)
     with sdk_errors():
         if not yes:
@@ -112,9 +110,7 @@ def zone_get(id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: 
 
 
 @zone_app.command(name="get-by-pull-zone")
-def zone_get_by_pull_zone(
-    pull_zone_id: Annotated[int, Parameter(help="Pull zone ID")], /, *, state: Injected
-) -> None:
+def zone_get_by_pull_zone(pull_zone_id: Annotated[int, Parameter(help="Pull zone ID")], /, *, state: Injected) -> None:
     """Get the Shield zone mapped to a pull zone."""
     _run(state, lambda c: c.get_shield_zone_by_pull_zone(pull_zone_id), _ZONE_COLS)
 
@@ -146,9 +142,7 @@ def zone_create(
         "  --set requestBodyLoggingEnabled=false",
     ),
 )
-def zone_update(
-    id: Annotated[int, Parameter(help="Shield zone ID")], /, *, set_: Set, state: Injected
-) -> None:
+def zone_update(id: Annotated[int, Parameter(help="Shield zone ID")], /, *, set_: Set, state: Injected) -> None:
     """Update a Shield zone."""
     _run(state, lambda c: c.update_shield_zone(id, **parse_set_pairs(set_)))
 
@@ -157,9 +151,7 @@ def zone_update(
 
 
 @waf_app.command(name="rules")
-def waf_rules(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def waf_rules(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """List WAF rules."""
     _run(state, lambda c: c.list_waf_rules(zone_id))
 
@@ -183,9 +175,7 @@ def waf_engine_config(*, state: Injected) -> None:
 
 
 @waf_app.command(name="triggered")
-def waf_triggered(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def waf_triggered(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """List triggered WAF rules."""
     _run(state, lambda c: c.list_triggered_waf_rules(zone_id), sort_keys=False)
 
@@ -200,9 +190,7 @@ def waf_triggered(
 )
 def waf_review(
     zone_id: Annotated[int, Parameter(help="Shield zone ID")],
-    rule_id: Annotated[
-        str, Parameter(help="Triggered rule ID, as listed by `shield waf triggered`")
-    ],
+    rule_id: Annotated[str, Parameter(help="Triggered rule ID, as listed by `shield waf triggered`")],
     /,
     *,
     action: Annotated[
@@ -221,9 +209,7 @@ def waf_review(
 
 
 @custom_rule_app.command(name="list")
-def custom_rule_list(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def custom_rule_list(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """List custom WAF rules."""
     _run(state, lambda c: list(c.iter_custom_waf_rules(zone_id)), _RULE_COLS)
 
@@ -258,17 +244,13 @@ def custom_rule_create(
         "  --set ruleConfiguration='{\"isNegated\":true}'",
     ),
 )
-def custom_rule_update(
-    id: Annotated[int, Parameter(help="Rule ID")], /, *, set_: Set, state: Injected
-) -> None:
+def custom_rule_update(id: Annotated[int, Parameter(help="Rule ID")], /, *, set_: Set, state: Injected) -> None:
     """Update a custom WAF rule."""
     _run(state, lambda c: c.update_custom_waf_rule(id, **parse_set_pairs(set_)))
 
 
 @custom_rule_app.command(name="delete")
-def custom_rule_delete(
-    id: Annotated[int, Parameter(help="Rule ID")], /, *, yes: Yes = False, state: Injected
-) -> None:
+def custom_rule_delete(id: Annotated[int, Parameter(help="Rule ID")], /, *, yes: Yes = False, state: Injected) -> None:
     """Delete a custom WAF rule (prompts for confirmation)."""
     _delete(state, f"custom WAF rule {id}", yes, lambda c: c.delete_custom_waf_rule(id))
 
@@ -277,17 +259,13 @@ def custom_rule_delete(
 
 
 @rate_limit_app.command(name="list")
-def rate_limit_list(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def rate_limit_list(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """List rate limits."""
     _run(state, lambda c: list(c.iter_rate_limits(zone_id)), _RULE_COLS)
 
 
 @rate_limit_app.command(name="get")
-def rate_limit_get(
-    id: Annotated[int, Parameter(help="Rate limit ID")], /, *, state: Injected
-) -> None:
+def rate_limit_get(id: Annotated[int, Parameter(help="Rate limit ID")], /, *, state: Injected) -> None:
     """Get a rate limit."""
     _run(state, lambda c: c.get_rate_limit(id), _RULE_COLS)
 
@@ -314,9 +292,7 @@ def rate_limit_create(
         "  --set ruleConfiguration='{\"requestCount\":200}'",
     ),
 )
-def rate_limit_update(
-    id: Annotated[int, Parameter(help="Rate limit ID")], /, *, set_: Set, state: Injected
-) -> None:
+def rate_limit_update(id: Annotated[int, Parameter(help="Rate limit ID")], /, *, set_: Set, state: Injected) -> None:
     """Update a rate limit."""
     _run(state, lambda c: c.update_rate_limit(id, **parse_set_pairs(set_)))
 
@@ -333,9 +309,7 @@ def rate_limit_delete(
 
 
 @access_list_app.command(name="list")
-def access_list_list(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def access_list_list(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """List access lists (managed and custom)."""
     _run(state, lambda c: c.list_access_lists(zone_id))
 
@@ -420,9 +394,7 @@ def access_list_delete(
 
 
 @bot_app.command(name="get")
-def bot_get(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def bot_get(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """Get bot detection configuration."""
     _run(state, lambda c: c.get_bot_detection(zone_id))
 
@@ -433,9 +405,7 @@ def bot_get(
         "bunnycdn shield bot-detection update 7 --set executionMode=1",
     ),
 )
-def bot_update(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, set_: Set, state: Injected
-) -> None:
+def bot_update(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, set_: Set, state: Injected) -> None:
     """Update bot detection configuration."""
     _run(state, lambda c: c.update_bot_detection(zone_id, **parse_set_pairs(set_)))
 
@@ -500,8 +470,6 @@ def event_log_search(
 
 
 @shield_app.command(name="metrics")
-def metrics(
-    zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected
-) -> None:
+def metrics(zone_id: Annotated[int, Parameter(help="Shield zone ID")], /, *, state: Injected) -> None:
     """Show the metrics overview for a Shield zone."""
     _run(state, lambda c: c.get_metrics_overview(zone_id), sort_keys=False)

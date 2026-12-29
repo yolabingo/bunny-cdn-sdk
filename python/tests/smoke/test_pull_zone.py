@@ -102,9 +102,7 @@ def test_custom_hostname(core: CoreClient, zone: PullZoneModel, zone_name: str) 
 
 def test_tags(core: CoreClient, zone: PullZoneModel, zone_name: str) -> None:
     zone_id = zone["Id"]
-    added = core.add_pull_zone_tags(
-        zone_id, [{"Key": "smoke", "Value": zone_name}, {"Key": "env", "Value": "test"}]
-    )
+    added = core.add_pull_zone_tags(zone_id, [{"Key": "smoke", "Value": zone_name}, {"Key": "env", "Value": "test"}])
     assert {t["Key"]: t["Value"] for t in added} == {"smoke": zone_name, "env": "test"}
     assert core.get_pull_zone_tags(zone_id) == added
     tagged = core.list_tagged_pull_zones(key="smoke", value=zone_name)

@@ -225,9 +225,7 @@ class ShieldClient(_BaseClient):
         """
         return self._json("GET", f"{self.base_url}/waf/rules/{zone_id}", expect=GetWAFRulesResponse)
 
-    def list_custom_waf_rules(
-        self, zone_id: int, page: int = 1, per_page: int = 10
-    ) -> GetCustomWafRulesResponse:
+    def list_custom_waf_rules(self, zone_id: int, page: int = 1, per_page: int = 10) -> GetCustomWafRulesResponse:
         """List custom WAF rules (one page).
 
         Args:
@@ -255,9 +253,7 @@ class ShieldClient(_BaseClient):
         Yields:
             Item dicts from each page's ``data`` list.
         """
-        yield from self._iter_pages(
-            f"/waf/custom-rules/{zone_id}", per_page, GetCustomWafRulesResponse
-        )
+        yield from self._iter_pages(f"/waf/custom-rules/{zone_id}", per_page, GetCustomWafRulesResponse)
 
     def get_custom_waf_rule(self, id: int) -> CustomWafRule:
         """Get a custom WAF rule.
@@ -289,9 +285,7 @@ class ShieldClient(_BaseClient):
             json={"shieldZoneId": shield_zone_id, **kwargs},
         )
 
-    def update_custom_waf_rule(
-        self, id: int, **kwargs: Unpack[UpdateCustomWafRuleRequest]
-    ) -> CustomWafRule:
+    def update_custom_waf_rule(self, id: int, **kwargs: Unpack[UpdateCustomWafRuleRequest]) -> CustomWafRule:
         """Update a custom WAF rule (PATCH).
 
         Args:
@@ -301,9 +295,7 @@ class ShieldClient(_BaseClient):
         Returns:
             Response JSON (envelope not unwrapped).
         """
-        return self._json(
-            "PATCH", f"{self.base_url}/waf/custom-rule/{id}", expect=CustomWafRule, json=kwargs
-        )
+        return self._json("PATCH", f"{self.base_url}/waf/custom-rule/{id}", expect=CustomWafRule, json=kwargs)
 
     def delete_custom_waf_rule(self, id: int) -> GenericRequestResponse:
         """Delete a custom WAF rule.
@@ -314,9 +306,7 @@ class ShieldClient(_BaseClient):
         Returns:
             Response JSON (envelope not unwrapped).
         """
-        return self._json(
-            "DELETE", f"{self.base_url}/waf/custom-rule/{id}", expect=GenericRequestResponse
-        )
+        return self._json("DELETE", f"{self.base_url}/waf/custom-rule/{id}", expect=GenericRequestResponse)
 
     def list_waf_profiles(self) -> GetWafProfilesResponse:
         """List WAF profiles.
@@ -340,9 +330,7 @@ class ShieldClient(_BaseClient):
         Returns:
             Response JSON (envelope not unwrapped).
         """
-        return self._json(
-            "GET", f"{self.base_url}/waf/engine-config", expect=GetWafEngineConfigResponse
-        )
+        return self._json("GET", f"{self.base_url}/waf/engine-config", expect=GetWafEngineConfigResponse)
 
     def list_triggered_waf_rules(self, zone_id: int) -> GetTriggeredRulesResponse:
         """List triggered WAF rules awaiting review.
@@ -359,9 +347,7 @@ class ShieldClient(_BaseClient):
             expect=GetTriggeredRulesResponse,
         )
 
-    def review_triggered_waf_rule(
-        self, zone_id: int, rule_id: str, action: int
-    ) -> UpdateReviewTriggeredRuleResponse:
+    def review_triggered_waf_rule(self, zone_id: int, rule_id: str, action: int) -> UpdateReviewTriggeredRuleResponse:
         """Review a triggered WAF rule.
 
         Args:
@@ -383,9 +369,7 @@ class ShieldClient(_BaseClient):
     # Rate Limits
     # ------------------------------------------------------------------
 
-    def list_rate_limits(
-        self, zone_id: int, page: int = 1, per_page: int = 10
-    ) -> GetCustomWafRulesResponse:
+    def list_rate_limits(self, zone_id: int, page: int = 1, per_page: int = 10) -> GetCustomWafRulesResponse:
         """List rate limits (one page).
 
         Args:
@@ -426,9 +410,7 @@ class ShieldClient(_BaseClient):
         """
         return self._json("GET", f"{self.base_url}/rate-limit/{id}", expect=CustomWafRule)
 
-    def create_rate_limit(
-        self, shield_zone_id: int, **kwargs: Unpack[CreateWafRateLimitRequest]
-    ) -> RateLimitRule:
+    def create_rate_limit(self, shield_zone_id: int, **kwargs: Unpack[CreateWafRateLimitRequest]) -> RateLimitRule:
         """Create a rate limit.
 
         Args:
@@ -445,9 +427,7 @@ class ShieldClient(_BaseClient):
             json={"shieldZoneId": shield_zone_id, **kwargs},
         )
 
-    def update_rate_limit(
-        self, id: int, **kwargs: Unpack[UpdateWafRateLimitRequest]
-    ) -> RateLimitRule:
+    def update_rate_limit(self, id: int, **kwargs: Unpack[UpdateWafRateLimitRequest]) -> RateLimitRule:
         """Update a rate limit (PATCH).
 
         Args:
@@ -457,9 +437,7 @@ class ShieldClient(_BaseClient):
         Returns:
             Response JSON (envelope not unwrapped).
         """
-        return self._json(
-            "PATCH", f"{self.base_url}/rate-limit/{id}", expect=RateLimitRule, json=kwargs
-        )
+        return self._json("PATCH", f"{self.base_url}/rate-limit/{id}", expect=RateLimitRule, json=kwargs)
 
     def delete_rate_limit(self, id: int) -> GenericRequestResponse:
         """Delete a rate limit.
@@ -470,9 +448,7 @@ class ShieldClient(_BaseClient):
         Returns:
             Response JSON (envelope not unwrapped).
         """
-        return self._json(
-            "DELETE", f"{self.base_url}/rate-limit/{id}", expect=GenericRequestResponse
-        )
+        return self._json("DELETE", f"{self.base_url}/rate-limit/{id}", expect=GenericRequestResponse)
 
     # ------------------------------------------------------------------
     # Access Lists
@@ -627,9 +603,7 @@ class ShieldClient(_BaseClient):
     # Event Logs
     # ------------------------------------------------------------------
 
-    def get_event_logs(
-        self, zone_id: int, date: str, continuation_token: str
-    ) -> WafLoggingResponse:
+    def get_event_logs(self, zone_id: int, date: str, continuation_token: str) -> WafLoggingResponse:
         """Get event logs for one day.
 
         Args:
@@ -647,9 +621,7 @@ class ShieldClient(_BaseClient):
             expect=WafLoggingResponse,
         )
 
-    def search_event_logs(
-        self, zone_id: int, **kwargs: Unpack[EventLogsSearchRequest]
-    ) -> EventLogsSearchResponse:
+    def search_event_logs(self, zone_id: int, **kwargs: Unpack[EventLogsSearchRequest]) -> EventLogsSearchResponse:
         """Search event logs.
 
         Args:

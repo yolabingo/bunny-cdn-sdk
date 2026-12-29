@@ -25,9 +25,7 @@ def test_schema_shape(runner) -> None:
     commands = {c["command"]: c for c in data["commands"]}
     assert "bunnycdn partner customer product enable" in commands
     assert "bunnycdn schema" in commands
-    order = next(
-        p for p in commands["bunnycdn partner customer audit"]["params"] if p["name"] == "--order"
-    )
+    order = next(p for p in commands["bunnycdn partner customer audit"]["params"] if p["name"] == "--order")
     assert order["choices"] == ["ascending", "descending"]  # cyclopts lists the accepted spellings
 
 

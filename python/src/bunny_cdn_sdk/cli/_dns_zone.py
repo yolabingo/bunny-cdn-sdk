@@ -110,9 +110,7 @@ def get_zone(id: Annotated[int, Parameter(help="DNS zone ID")], /, *, state: Inj
 )
 def create_zone(
     *,
-    domain: Annotated[
-        str, Parameter(help="Domain to host, e.g. example.com (a registered domain, no https://)")
-    ],
+    domain: Annotated[str, Parameter(help="Domain to host, e.g. example.com (a registered domain, no https://)")],
     state: Injected,
 ) -> None:
     """Create a new DNS zone."""
@@ -123,9 +121,7 @@ def create_zone(
 
 
 @dns_zone_app.command(name="delete")
-def delete_zone(
-    id: Annotated[int, Parameter(help="DNS zone ID")], /, *, yes: Yes = False, state: Injected
-) -> None:
+def delete_zone(id: Annotated[int, Parameter(help="DNS zone ID")], /, *, yes: Yes = False, state: Injected) -> None:
     """Delete a DNS zone (prompts for confirmation)."""
     client = api_client(state, core.CoreClient)
     with sdk_errors():
@@ -156,12 +152,8 @@ def add_record(
     zone_id: Annotated[int, Parameter(help="DNS zone ID")],
     /,
     *,
-    type_: Annotated[
-        str, Parameter(help=f"Record type, case-insensitive: {', '.join(_RECORD_TYPES)}")
-    ],
-    name: Annotated[
-        str, Parameter(help="Record name relative to the zone: www, mail, or @ for the zone root")
-    ],
+    type_: Annotated[str, Parameter(help=f"Record type, case-insensitive: {', '.join(_RECORD_TYPES)}")],
+    name: Annotated[str, Parameter(help="Record name relative to the zone: www, mail, or @ for the zone root")],
     value: Annotated[
         str,
         Parameter(
@@ -181,15 +173,11 @@ def add_record(
     ] = None,
     weight: Annotated[
         int | None,
-        Parameter(
-            help="Weight; required for SRV, rejected otherwise", validator=validators.Number(gte=0)
-        ),
+        Parameter(help="Weight; required for SRV, rejected otherwise", validator=validators.Number(gte=0)),
     ] = None,
     port: Annotated[
         int | None,
-        Parameter(
-            help="Port; required for SRV, rejected otherwise", validator=validators.Number(gte=0)
-        ),
+        Parameter(help="Port; required for SRV, rejected otherwise", validator=validators.Number(gte=0)),
     ] = None,
     state: Injected,
 ) -> None:
@@ -221,9 +209,7 @@ def add_record(
         "bunnycdn --output-format json dns-zone record list 42",
     ),
 )
-def list_records(
-    zone_id: Annotated[int, Parameter(help="DNS zone ID")], /, *, state: Injected
-) -> None:
+def list_records(zone_id: Annotated[int, Parameter(help="DNS zone ID")], /, *, state: Injected) -> None:
     """List a zone's DNS records, sorted by type then name.
 
     Use the Id column with `record update` and `record delete`. The name
@@ -296,9 +282,7 @@ def update_record(
             output_result(after, json_mode=True)
             return
         # D-13, D-14: diff table with only changed rows in red italic
-        changed_keys = [
-            k for k in updates if str(before_record.get(k, "")) != str(after.get(k, ""))
-        ]
+        changed_keys = [k for k in updates if str(before_record.get(k, "")) != str(after.get(k, ""))]
         if not changed_keys:
             echo("No fields changed.")
             return

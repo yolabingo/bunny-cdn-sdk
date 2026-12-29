@@ -8,27 +8,21 @@ from pathlib import Path
 
 import pytest
 
-_path = (
-    Path(__file__).resolve().parents[2] / ".claude/skills/dependency-updates/scripts/spec_diff.py"
-)
+_path = Path(__file__).resolve().parents[2] / ".claude/skills/dependency-updates/scripts/spec_diff.py"
 _spec = importlib.util.spec_from_file_location("spec_diff", _path)
 sd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sd)
 
 OLD = {
     "paths": {"/zone": {"get": {"summary": "List", "security": []}}, "/old": {"delete": {}}},
-    "components": {
-        "schemas": {"Zone": {"properties": {"Id": {"type": "integer"}, "Gone": {}}}, "Dropped": {}}
-    },
+    "components": {"schemas": {"Zone": {"properties": {"Id": {"type": "integer"}, "Gone": {}}}, "Dropped": {}}},
 }
 NEW = {
     "paths": {
         "/zone": {"get": {"summary": "List", "security": [{"bearer": []}]}},
         "/new": {"post": {"summary": "Add"}},
     },
-    "components": {
-        "schemas": {"Zone": {"properties": {"Id": {"type": "string"}, "Ftp": {}}}, "Added": {}}
-    },
+    "components": {"schemas": {"Zone": {"properties": {"Id": {"type": "string"}, "Ftp": {}}}, "Added": {}}},
 }
 
 

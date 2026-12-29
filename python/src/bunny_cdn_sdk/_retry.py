@@ -131,11 +131,7 @@ class RetryTransport(httpx2.BaseTransport):
                 time.sleep(delay)
             try:
                 response = self._inner.handle_request(request)
-                if (
-                    replayable
-                    and attempt < self._max_retries
-                    and self._should_retry_response(response, safe=safe)
-                ):
+                if replayable and attempt < self._max_retries and self._should_retry_response(response, safe=safe):
                     reason = f"HTTP {response.status_code}"
                     response.close()  # return the connection to the pool before the retry
                     continue

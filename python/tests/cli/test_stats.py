@@ -182,9 +182,7 @@ def test_stats_sort_by(runner, field, order) -> None:
         mc = MockClient.return_value
         mc.iter_pull_zones.return_value = [{"Id": i, "Name": v[0]} for i, v in _SORT_ZONES.items()]
         mc.get_statistics.side_effect = _sort_stats
-        result = runner.invoke(
-            app, ["--api-key", "k", "--output-format", "json", "stats", "--sort-by", field]
-        )
+        result = runner.invoke(app, ["--api-key", "k", "--output-format", "json", "stats", "--sort-by", field])
     assert result.exit_code == 0, result.output
     assert [r["Name"] for r in json.loads(result.output)] == order
 

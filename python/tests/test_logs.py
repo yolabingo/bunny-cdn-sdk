@@ -13,9 +13,7 @@ if TYPE_CHECKING:
 
 
 def make_client(handler: Callable[[httpx2.Request], httpx2.Response]) -> LoggingClient:
-    return LoggingClient(
-        "test_api_key", client=httpx2.Client(transport=httpx2.MockTransport(handler))
-    )
+    return LoggingClient("test_api_key", client=httpx2.Client(transport=httpx2.MockTransport(handler)))
 
 
 def _pages(pages: list[tuple[list[dict], bool]]) -> tuple[LoggingClient, list[httpx2.Request]]:

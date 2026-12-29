@@ -32,18 +32,11 @@ def load(ref: str | None, name: str) -> dict:
 def spec_names(ref: str) -> list[str]:
     listed = git("ls-tree", "--name-only", f"{ref}:{APIS}").stdout.decode().split()
     on_disk = (p.name for p in Path(APIS).glob("*.json.gz"))
-    return sorted(
-        {n.removesuffix(".json.gz") for n in [*listed, *on_disk] if n.endswith(".json.gz")}
-    )
+    return sorted({n.removesuffix(".json.gz") for n in [*listed, *on_disk] if n.endswith(".json.gz")})
 
 
 def ops(spec: dict) -> dict[str, dict]:
-    return {
-        f"{m.upper()} {p}": o
-        for p, item in spec.get("paths", {}).items()
-        for m, o in item.items()
-        if m in METHODS
-    }
+    return {f"{m.upper()} {p}": o for p, item in spec.get("paths", {}).items() for m, o in item.items() if m in METHODS}
 
 
 def schemas(spec: dict) -> dict[str, dict]:
@@ -58,10 +51,7 @@ def diff(old: dict, new: dict) -> list[str]:
         if k not in {"paths", "components", "definitions"} and old.get(k) != new.get(k)
     ]
     o_ops, n_ops = ops(old), ops(new)
-    out += [
-        f"+ {k}  {n_ops[k].get('summary', '')}".rstrip()
-        for k in sorted(n_ops.keys() - o_ops.keys())
-    ]
+    out += [f"+ {k}  {n_ops[k].get('summary', '')}".rstrip() for k in sorted(n_ops.keys() - o_ops.keys())]
     out += [f"- {k}" for k in sorted(o_ops.keys() - n_ops.keys())]
     changed: dict[str, list[str]] = {}
     for k in sorted(n_ops.keys() & o_ops.keys()):
@@ -81,9 +71,7 @@ def diff(old: dict, new: dict) -> list[str]:
         if add or rem or mod:
             out.append(f"~ schema {s}: +{add} -{rem} ~{mod}")
         elif o_s[s] != n_s[s]:  # e.g. enum values, required, description
-            fields = sorted(
-                k for k in o_s[s].keys() | n_s[s].keys() if o_s[s].get(k) != n_s[s].get(k)
-            )
+            fields = sorted(k for k in o_s[s].keys() | n_s[s].keys() if o_s[s].get(k) != n_s[s].get(k))
             out.append(f"~ schema {s}: {', '.join(fields)} changed")
     return out
 
@@ -108,9 +96,7 @@ def main(argv: list[str]) -> int:
             print(f"no spec named {name!r} in {ref} or the working tree", file=sys.stderr)
             return 2
         if old != new:
-            print(
-                f"== {name}" + (" (new spec)" if not old else " (removed spec)" if not new else "")
-            )
+            print(f"== {name}" + (" (new spec)" if not old else " (removed spec)" if not new else ""))
             print("\n".join(f"  {line}" for line in diff(old, new)))
     return 0
 

@@ -41,9 +41,7 @@ def _api(cls, status):
 def test_json_error(runner, exc, code, status, retryable) -> None:
     with patch("bunny_cdn_sdk.partner.PartnerClient", autospec=True) as M:
         M.return_value.get_contract.side_effect = exc
-        result = runner.invoke(
-            app, ["--output-format", "json", "--api-key", "k", "partner", "contract"]
-        )
+        result = runner.invoke(app, ["--output-format", "json", "--api-key", "k", "partner", "contract"])
     assert result.exit_code == 1
     assert not result.stdout
     err = json.loads(result.stderr)["error"]

@@ -155,9 +155,7 @@ def test_dns_zone_record_add_success(runner) -> None:
         )
     assert result.exit_code == 0
     assert "www" in result.output
-    MockClient.return_value.add_dns_record.assert_called_once_with(
-        10, Type=0, Name="www", Value="1.2.3.4", Ttl=300
-    )
+    MockClient.return_value.add_dns_record.assert_called_once_with(10, Type=0, Name="www", Value="1.2.3.4", Ttl=300)
 
 
 def test_dns_zone_record_add_error(runner) -> None:
@@ -208,15 +206,11 @@ def test_dns_zone_record_add_json(runner) -> None:
     assert result.exit_code == 0
     parsed = json.loads(result.output)
     assert parsed["Name"] == "www"
-    MockClient.return_value.add_dns_record.assert_called_once_with(
-        10, Type=0, Name="www", Value="1.2.3.4", Ttl=300
-    )
+    MockClient.return_value.add_dns_record.assert_called_once_with(10, Type=0, Name="www", Value="1.2.3.4", Ttl=300)
 
 
 def _add(runner, *args: str, fmt: tuple[str, ...] = ()):
-    return runner.invoke(
-        app, ["--api-key", "k", *fmt, "dns-zone", "record", "add", "10", "--name", "@", *args]
-    )
+    return runner.invoke(app, ["--api-key", "k", *fmt, "dns-zone", "record", "add", "10", "--name", "@", *args])
 
 
 def test_dns_zone_record_add_mx_priority(runner) -> None:
@@ -270,9 +264,7 @@ def test_dns_zone_record_add_rejects_srv_fields_on_a(runner, flag) -> None:
 
 def test_dns_zone_record_add_rejects_weight_on_mx(runner) -> None:
     with patch("bunny_cdn_sdk.core.CoreClient", autospec=True):
-        result = _add(
-            runner, "--type", "MX", "--value", "m.example.com", "--priority", "1", "--weight", "1"
-        )
+        result = _add(runner, "--type", "MX", "--value", "m.example.com", "--priority", "1", "--weight", "1")
     assert result.exit_code == 2
 
 
@@ -491,9 +483,7 @@ def _update(runner, *sets: str):
         MockClient.return_value.get_dns_zone.return_value = zone
         MockClient.return_value.update_dns_record.return_value = DNS_RECORD
         args = [a for s in sets for a in ("--set", s)]
-        result = runner.invoke(
-            app, ["--api-key", "k", "dns-zone", "record", "update", "10", "99", *args]
-        )
+        result = runner.invoke(app, ["--api-key", "k", "dns-zone", "record", "update", "10", "99", *args])
     return result, MockClient.return_value.update_dns_record
 
 

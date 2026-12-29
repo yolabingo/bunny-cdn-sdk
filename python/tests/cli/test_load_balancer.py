@@ -38,9 +38,7 @@ def test_list(runner) -> None:
 
 
 def test_list_json(runner) -> None:
-    result, _ = _run(
-        runner, "--output-format", "json", "load-balancer", "list", list_load_balancers=[LB]
-    )
+    result, _ = _run(runner, "--output-format", "json", "load-balancer", "list", list_load_balancers=[LB])
     assert json.loads(result.output)[0]["Name"] == "my-lb"
 
 
@@ -48,9 +46,7 @@ def test_get_and_json(runner) -> None:
     result, _ = _run(runner, "load-balancer", "get", "7", get_load_balancer=LB)
     assert result.exit_code == 0
     assert "my-lb" in result.output
-    result, _ = _run(
-        runner, "--output-format", "json", "load-balancer", "get", "7", get_load_balancer=LB
-    )
+    result, _ = _run(runner, "--output-format", "json", "load-balancer", "get", "7", get_load_balancer=LB)
     assert json.loads(result.output)["Id"] == 7
 
 
@@ -72,9 +68,7 @@ def test_create(runner) -> None:
 
 
 def test_update(runner) -> None:
-    result, c = _run(
-        runner, "load-balancer", "update", "7", "--set", "Name=x", update_load_balancer=LB
-    )
+    result, c = _run(runner, "load-balancer", "update", "7", "--set", "Name=x", update_load_balancer=LB)
     assert result.exit_code == 0
     c.update_load_balancer.assert_called_once_with(7, Name="x")
 
@@ -108,9 +102,7 @@ def test_stats_args(runner, frozen_now) -> None:
     )
     assert result.exit_code == 0
     assert json.loads(result.output) == {"Total": 1}
-    c.get_load_balancer_statistics.assert_called_once_with(
-        7, hourly=True, **{"from": "2026-01-01", "to": "2026-01-02"}
-    )
+    c.get_load_balancer_statistics.assert_called_once_with(7, hourly=True, **{"from": "2026-01-01", "to": "2026-01-02"})
 
 
 def test_pull_zones_account_stats_usage(runner, frozen_now) -> None:
@@ -124,16 +116,10 @@ def test_pull_zones_account_stats_usage(runner, frozen_now) -> None:
         get_load_balancer_pull_zones={"A": 1},
     )
     assert result.exit_code == 0
-    c.get_load_balancer_pull_zones.assert_called_once_with(
-        7, to="2026-02-01", **{"from": "2025-12-26"}
-    )
-    result, c = _run(
-        runner, "load-balancer", "account-stats", get_load_balancer_account_statistics={"A": 1}
-    )
+    c.get_load_balancer_pull_zones.assert_called_once_with(7, to="2026-02-01", **{"from": "2025-12-26"})
+    result, c = _run(runner, "load-balancer", "account-stats", get_load_balancer_account_statistics={"A": 1})
     assert result.exit_code == 0
-    c.get_load_balancer_account_statistics.assert_called_once_with(
-        to="2026-01-02", **{"from": "2025-12-26"}
-    )
+    c.get_load_balancer_account_statistics.assert_called_once_with(to="2026-01-02", **{"from": "2025-12-26"})
     result, c = _run(
         runner,
         "load-balancer",
@@ -246,8 +232,6 @@ def test_sdk_error_exits_1(runner, args: list[str], method: str) -> None:
     assert result.exit_code == 1
 
 
-@pytest.mark.parametrize(
-    "args", [["list"], ["origin-group", "add", "7"], ["origin", "add", "7", "1"]]
-)
+@pytest.mark.parametrize("args", [["list"], ["origin-group", "add", "7"], ["origin", "add", "7", "1"]])
 def test_missing_auth(runner, args: list[str]) -> None:
     assert runner.invoke(app, ["load-balancer", *args]).exit_code == 1

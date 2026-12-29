@@ -47,15 +47,11 @@ def logs_cmd(
     *,
     from_: From = "24h",
     to: To = "now",
-    status: Annotated[
-        str | None, Parameter(help="Comma-separated codes or classes (OR-ed), e.g. 200,404,5xx")
-    ] = None,
+    status: Annotated[str | None, Parameter(help="Comma-separated codes or classes (OR-ed), e.g. 200,404,5xx")] = None,
     cache_status: Annotated[str | None, Parameter(help="Cache status, e.g. HIT or MISS")] = None,
     country: Annotated[str | None, Parameter(help="Two-letter country code, e.g. US")] = None,
     search: Annotated[str | None, Parameter(help="Free-text search")] = None,
-    limit: Annotated[
-        int, Parameter(help="Max rows to show", validator=validators.Number(gte=1))
-    ] = 100,
+    limit: Annotated[int, Parameter(help="Max rows to show", validator=validators.Number(gte=1))] = 100,
     order: Annotated[_Order, Parameter(help="By timestamp")] = _Order.desc,
     state: Injected,
 ) -> None:

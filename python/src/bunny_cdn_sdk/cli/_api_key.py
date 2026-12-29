@@ -38,8 +38,7 @@ Permission = Annotated[
     tuple[str, ...] | None,
     Parameter(
         name=("--permission", "-p"),
-        help="Permission to grant, e.g. PullZone.Read (repeatable); "
-        "see `bunnycdn api-key permissions`",
+        help="Permission to grant, e.g. PullZone.Read (repeatable); see `bunnycdn api-key permissions`",
         show_default=False,
     ),
 ]
@@ -64,8 +63,7 @@ Ip = Annotated[
 Expires = Annotated[
     str | None,
     Parameter(
-        help="When the key stops working: YYYY-MM-DD, an ISO timestamp (UTC), or from now: "
-        "24h, 90d, 2w; default never",
+        help="When the key stops working: YYYY-MM-DD, an ISO timestamp (UTC), or from now: 24h, 90d, 2w; default never",
         show_default=False,
     ),
 ]
@@ -75,8 +73,7 @@ AppendNameHash = Annotated[
     bool,
     Parameter(
         negative="--no-append-name-hash",
-        help="Append - and 8 random a-z0-9 characters to --name, so it's unique "
-        "(ci becomes e.g. ci-k35nw2za)",
+        help="Append - and 8 random a-z0-9 characters to --name, so it's unique (ci becomes e.g. ci-k35nw2za)",
     ),
 ]
 
@@ -146,8 +143,7 @@ def _warn_unscoped(permissions: tuple[str, ...], resources: dict[str, list[str]]
         kind = perm.partition(".")[0]
         if kind.lower() not in types:
             echo(
-                f"Warning: {perm} has no --resource {kind}=ID or {kind}=*, "
-                "so the key won't be able to use it.",
+                f"Warning: {perm} has no --resource {kind}=ID or {kind}=*, so the key won't be able to use it.",
                 err=True,
             )
 
@@ -163,15 +159,11 @@ def list_api_keys(*, state: Injected) -> None:
     """List all scoped API keys (never the secrets)."""
     with sdk_errors():
         client = api_client(state, core.CoreClient)
-        output_result(
-            list(client.iter_scoped_api_keys()), columns=_COLUMNS, json_mode=state.json_output
-        )
+        output_result(list(client.iter_scoped_api_keys()), columns=_COLUMNS, json_mode=state.json_output)
 
 
 @api_key_app.command(name="get")
-def get_api_key(
-    id: Annotated[str, Parameter(help="Scoped API key ID")], /, *, state: Injected
-) -> None:
+def get_api_key(id: Annotated[str, Parameter(help="Scoped API key ID")], /, *, state: Injected) -> None:
     """Get a scoped API key's settings (never the secret)."""
     with sdk_errors():
         client = api_client(state, core.CoreClient)
@@ -254,18 +246,14 @@ def copy_api_key(
     id: Annotated[str, Parameter(help="ID of the key to copy")],
     /,
     *,
-    name: Annotated[
-        str, Parameter(help=f"Name for the new key, unique on the account: {NAME_RULE}")
-    ],
+    name: Annotated[str, Parameter(help=f"Name for the new key, unique on the account: {NAME_RULE}")],
     append_name_hash: AppendNameHash = True,
     permission: Permission = None,
     resource: Resource = None,
     ip: Ip = None,
     expires: Expires = None,
     description: Description = None,
-    any_ip: Annotated[
-        bool, Parameter(help="Drop the source key's IP restrictions (allow any IP)")
-    ] = False,
+    any_ip: Annotated[bool, Parameter(help="Drop the source key's IP restrictions (allow any IP)")] = False,
     state: Injected,
 ) -> None:
     """Make a new key from an existing one and print its secret (shown only once).
@@ -298,6 +286,4 @@ def delete_api_key(
         if not yes:
             confirm(f"Delete scoped API key {id} ({name})?")
         client.delete_scoped_api_key(id)
-        echo(
-            f"Deleted scoped API key {id} ({name}). Some services may accept it for a few minutes."
-        )
+        echo(f"Deleted scoped API key {id} ({name}). Some services may accept it for a few minutes.")

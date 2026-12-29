@@ -125,15 +125,11 @@ def main(
     ] = "",
     storage_key: Annotated[
         str,
-        Parameter(
-            env_var="BUNNY_STORAGE_KEY", show_default=False, help="Bunny Storage Zone password."
-        ),
+        Parameter(env_var="BUNNY_STORAGE_KEY", show_default=False, help="Bunny Storage Zone password."),
     ] = "",
     zone_name: Annotated[
         str,
-        Parameter(
-            env_var="BUNNY_STORAGE_ZONE", show_default=False, help="Bunny Storage Zone name."
-        ),
+        Parameter(env_var="BUNNY_STORAGE_ZONE", show_default=False, help="Bunny Storage Zone name."),
     ] = "",
     region: Annotated[
         str,
@@ -186,9 +182,7 @@ def main(
     if output_file not in ("", TEMPFILE) and not output_file.endswith(".json"):
         report_error("usage_error", f"--output-file must end in .json: {output_file}")
         sys.exit(2)
-    state = State(
-        api_key, partner_api_key, storage_key, zone_name, region, output_format, output_file
-    )
+    state = State(api_key, partner_api_key, storage_key, zone_name, region, output_format, output_file)
     state.command = tuple(command_path)
     set_state(state)
     if debug:
@@ -243,9 +237,7 @@ def _build_stats_row(name: str, stats: StatisticsModel | None) -> dict:
 def purge_url_cmd(
     url: Annotated[
         str,
-        Parameter(
-            help="Full URL to purge; a trailing * (quote it) purges everything under the path"
-        ),
+        Parameter(help="Full URL to purge; a trailing * (quote it) purges everything under the path"),
     ],
     /,
     *,
@@ -309,9 +301,7 @@ def _stats_sort_key(row: dict, field: _StatSort) -> Any:
 )
 def stats_cmd(
     *,
-    pull_zone_id: Annotated[
-        int | None, Parameter(help="Narrow report to a single pull zone ID")
-    ] = None,
+    pull_zone_id: Annotated[int | None, Parameter(help="Narrow report to a single pull zone ID")] = None,
     from_: From = "7d",
     to: To = "today",
     sort_by: Annotated[
@@ -411,9 +401,7 @@ def billing_cmd(*, state: Injected) -> None:
 
     with sdk_errors():
         billing = client.get_billing()
-        output_result(
-            billing, columns=_BILLING_COLUMNS, json_mode=state.json_output, sort_keys=False
-        )
+        output_result(billing, columns=_BILLING_COLUMNS, json_mode=state.json_output, sort_keys=False)
 
 
 @core_app.command(name="schema", group=_TOOLS)
